@@ -43,3 +43,19 @@ footer{border-top:1px solid var(--line);padding-top:17px;margin-top:35px;color:v
 button.atlas-ref{display:inline;min-height:0;max-width:100%;padding:2px 0;margin:0;border:0;border-radius:0;background:none;color:var(--green);font:inherit;font-weight:650;line-height:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-align:left;white-space:normal;overflow-wrap:anywhere}
 button.atlas-ref:hover{background:transparent;color:var(--gold-dark);border:0}button.atlas-ref:focus-visible{outline-offset:2px}
 .atlas-back{margin-bottom:14px}.atlas-record-actions{margin:14px 0}.atlas-back button{min-height:36px}
+
+/* Chronicle workbench: native modal notes and compact, immediately selectable outcomes. */
+.campaign-dialog{width:min(92vw,590px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);margin:auto;box-shadow:0 12px 50px #14181633}
+.campaign-dialog::backdrop{background:#14181688}
+.campaign-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.campaign-dialog-header h3{margin:0;min-width:0}
+.campaign-dialog-header button{flex:none;min-width:42px;padding:4px 12px;font-size:1.35rem}
+.campaign-dialog .actions{flex-wrap:wrap}
+.campaign-dialog input,.campaign-dialog select,.campaign-dialog textarea{max-width:100%}
+.campaign-note-action{margin:10px 0 6px}
+.campaign-result-option{border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;min-width:0}
+.campaign-result-option p{margin:0 0 8px}
+.campaign-result-option button{width:100%}
+@media(max-width:600px){.campaign-dialog{padding:16px}.campaign-response{padding:9px!important}.campaign-result-option{padding:10px}.campaign-dialog .actions button{flex:1 1 145px}}
+
+@media(max-width:600px){details[data-campaign-chapter]{padding:0 8px}details[data-campaign-chapter]>.campaign-scene{padding:12px 8px;border-left:0;border-right:0;border-radius:0}.campaign-scene .campaign-response{margin-left:0;margin-right:0}.campaign-scene .campaign-result-option{padding:9px}.campaign-scene .campaign-dialog{margin:auto}}
