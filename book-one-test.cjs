@@ -21,7 +21,7 @@ for(let mode of ["strong","weak","failure"]){
  }
  P.finishChapter(c,w,st);P.startTransition(c,w,st);let result=P.resume(c,w,st,{rng:()=>15});assert(result.opened||result.finished,JSON.stringify(result));}
  assert.equal(sceneCount,24);assert.equal(w.tick,96);assert.equal(st.characters[0].level,5);assert.equal(st.characters[1].level,5);assert.equal(st.characters[2].level,5);assert.equal(m.regentLevel,5);assert(P.validate(c,w));assert(D.validate(w,atlas));st.season=w.season;st.month=w.month;assert(valid(JSON.parse(JSON.stringify(st))));
- state=st;campaignView="GM";assert(campaignPage().includes("Book complete"));let pp=P.playerExport(c,w);let playerHTML=publicPlayerHTML(pp);assert(!playerHTML.includes("The hidden"));assert(!playerHTML.includes("GM-only"));assert(playerHTML.includes("5 ft per square"));
+ state=st;campaignView="GM";assert(campaignPage().includes("Book complete"));assert(campaignPage().includes("PC creation"));assert(campaignPage().includes("Campaign controls"));assert(!campaignPage().includes("GM guidance & dialogue"));campaignProgressOpen=false;assert(campaignPage().includes("Sections & chapters"));assert(!campaignPage().includes("Campaign controls"));campaignView="Player";assert(!campaignPage().includes("GM guidance & dialogue"));campaignProgressOpen=true;assert(campaignPage().includes("PC creation"));assert(!campaignPage().includes("Record narrative shift"));campaignView="GM";let pp=P.playerExport(c,w);let playerHTML=publicPlayerHTML(pp);assert(!playerHTML.includes("The hidden"));assert(!playerHTML.includes("GM-only"));assert(playerHTML.includes("5 ft per square"));
  console.log("PASS full Book I:",mode,"24 scenes, 8 seasons, linked PC offices, milestones level 5, journal and maps");
 }
 `,ctx)
