@@ -1,7 +1,7 @@
 const fs=require("fs"),vm=require("vm"),assert=require("assert/strict");
 let seed=872316;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const math=Object.create(Math);math.random=rand;
 let ctx=vm.createContext({console,assert,localStorage:{getItem(){return null},setItem(){}},Math:math});
-for(let f of ["index.html","domain-engine.js","domain-npc.js","heritage.js","atlas-world.js","domain-ui.js","heritage-ui.js","atlas-ui.js"]){let s=fs.readFileSync(__dirname+"/"+f,"utf8");if(f.endsWith("html"))s=s.split("<script>")[1].split("</script>")[0];vm.runInContext(s,ctx,{filename:f})}
+for(let f of ["index.html","domain-engine.js","domain-npc.js","heritage.js","atlas-world.js","politics-data.js","politics.js","domain-ui.js","heritage-ui.js","politics-ui.js","atlas-ui.js"]){let s=fs.readFileSync(__dirname+"/"+f,"utf8");if(f.endsWith("html"))s=s.split("<script>")[1].split("</script>")[0];vm.runInContext(s,ctx,{filename:f})}
 vm.runInContext(`
 loadState();state.atlasStart=false;const D=DomainEngine,N=DomainNPC;let w=world(),a=w.domains[0],p=w.provinces.find(p=>p.owner===a.id);let b=D.addDomain(w,{name:"Neutral",gb:30,blood:10,rp:10,court:1}),p2=w.provinces.find(p=>!p.owner&&p.rank>=3);p2.owner=b.id;
 D.unit(w,a.id,p.id,"Shield-band");D.unit(w,b.id,p.id,"Shield-band");D.warMove(w,()=>15);assert.equal(w.battles.length,0,"Neutral armies must not fight");D.setRelation(w,a.id,b.id,"War");D.warMove(w,()=>15);assert.equal(w.battles.filter(x=>!x.done).length,1);D.setRelation(w,a.id,b.id,"Neutral");assert(w.battles.every(x=>x.done));D.validate(w,atlas);

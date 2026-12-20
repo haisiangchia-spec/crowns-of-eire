@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 let seed=577;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const math=Object.create(Math);math.random=rand;
 const ctx=vm.createContext({console,assert,localStorage:{getItem(){return null},setItem(){}},Math:math});
-for(const file of ['index.html','domain-engine.js','domain-npc.js','heritage.js','atlas-world.js','domain-ui.js','heritage-ui.js','atlas-ui.js']){let s=fs.readFileSync(__dirname+'/'+file,'utf8');if(file.endsWith('.html'))s=s.split('<script>')[1].split('</script>')[0];vm.runInContext(s,ctx,{filename:file})}
+for(const file of ['index.html','domain-engine.js','domain-npc.js','heritage.js','atlas-world.js','politics-data.js','politics.js','domain-ui.js','heritage-ui.js','politics-ui.js','atlas-ui.js']){let s=fs.readFileSync(__dirname+'/'+file,'utf8');if(file.endsWith('.html'))s=s.split('<script>')[1].split('</script>')[0];vm.runInContext(s,ctx,{filename:file})}
 vm.runInContext(`
 const D=DomainEngine,N=DomainNPC;let w=AtlasWorld.create(atlas);assert(D.validate(w,atlas));assert.equal(w.provinces.length,38);assert(w.provinces.every(p=>p.owner));assert.equal(w.domains.length,33);assert(w.routes.every(r=>D.routeOpen(w,r)));assert(w.domains.every(d=>d.npc&&d.seat));let connected=new Set([w.provinces[0].id]);for(let i=0;i<atlas.length;i++)for(let e of w.edges){if(connected.has(e.a))connected.add(e.b);if(connected.has(e.b))connected.add(e.a)}assert.equal(connected.size,atlas.length);
 assert(w.domains.every(d=>bloodGifts.some(r=>r[0]===d.lineage)));assert(w.domains.every(d=>d.known.every(n=>D.spellAccess(w,d,d.seat,realms.find(r=>r[0]===n)))));

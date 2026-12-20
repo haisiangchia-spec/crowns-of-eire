@@ -1,0 +1,19 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const ctx=vm.createContext({console,assert,localStorage:{getItem(){return null},setItem(){}},Math});
+for(const file of ['index.html','domain-engine.js','domain-npc.js','heritage.js','atlas-world.js','politics-data.js','politics.js','domain-ui.js','heritage-ui.js','politics-ui.js','atlas-ui.js']){let s=fs.readFileSync(__dirname+'/'+file,'utf8');if(file.endsWith('.html'))s=s.split('<script>')[1].split('</script>')[0];vm.runInContext(s,ctx,{filename:file})}
+vm.runInContext(`
+const D=DomainEngine,P=Politics;let w=AtlasWorld.create(atlas);assert(D.validate(w,atlas));assert(w.people.length>=220);assert.equal(w.factions.length,66);assert(w.holdings.every(h=>P.person(w,h.holder)?.domain===h.owner));assert(w.provinces.every(p=>P.person(w,p.governor)?.domain===p.owner));assert(w.domains.every(d=>P.person(w,d.regentPerson)&&P.person(w,d.heirPerson)&&P.factions(w,d).length===2));assert(w.people.some(p=>p.blood===0));assert(w.personalTies.length>70);
+let d=w.domains.find(d=>d.atlasCode==="mide"),h=w.holdings.find(h=>h.owner===d.id&&h.type==="Law"),reg=P.person(w,d.regentPerson),heir=P.person(w,d.heirPerson),clerk=P.person(w,d.offices.Law),merchant=P.person(w,d.offices.Guild),f=P.factions(w,d)[0];
+P.appoint(w,d.id,h.id,merchant.id);assert.equal(h.holder,merchant.id);assert.equal(h.owner,d.id);
+let order={owner:d.id,kind:"Build",officer:clerk.id,province:d.seat,type:"Fortification",mod:0};assert.equal(P.modifier(w,d,order),clerk.skills.Law);P.adjustFaction(w,f.id,0,3);assert.equal(P.modifier(w,d,order),clerk.skills.Law-1);assert(P.score(w,d,order)>0);
+P.setStatus(w,clerk.id,"Imprisoned");assert.throws(()=>D.queue(w,{...order}),/unavailable/);
+P.setStatus(w,reg.id,"Dead");assert.throws(()=>D.queue(w,{owner:d.id,kind:"Diplomacy",other:w.domains[0].id,choice:"Alliance",consent:true,officer:"auto"}),/Standard|vacant/);
+P.setStatus(w,clerk.id,"Active");let q=D.queue(w,{owner:d.id,kind:"Decree",province:d.seat,choice:"Normal",officer:"auto"});assert.equal(q.slot,"Court");assert(P.active(P.person(w,q.officer)));
+const oldGB=d.gb,oldOwner=h.owner;d.rp=3*d.blood;P.succeed(w,d.id,heir.id);assert.equal(d.regent,heir.name);assert.equal(d.blood,heir.blood);assert.equal(d.rp,3*heir.blood);assert.equal(d.gb,oldGB);assert.equal(h.owner,oldOwner);assert.equal(d.heirPerson,"");assert(D.validate(w,atlas));
+P.designation(w,d.id,merchant.id,"Election candidate");assert.equal(d.heirPerson,merchant.id);P.succeed(w,d.id,merchant.id);assert.equal(d.rp,0);assert.equal(d.blood,0);assert(D.validate(w,atlas));
+let other=w.domains[0],oldRank=h.rank;h.owner=other.id; // choose an otherwise absent charter to avoid conflict
+w.holdings=w.holdings.filter(x=>x===h||!(x.owner===other.id&&x.province===h.province&&x.type===h.type));P.sync(w);assert.equal(P.person(w,h.holder).domain,other.id);assert.equal(h.rank,oldRank);assert(D.validate(w,atlas));
+state.domainWorld=w;atlasView="People & factions";assert(atlasPage().includes("Dynasty & succession"));domainView="Court & factions";domainSelected=d.id;assert(domainPage().includes("Recognise successor"));for(let p of w.people.filter(p=>p.major||w.domains.some(d=>d.regentPerson===p.id)))assert(encounterProfile(p,w).length>100,p.name);
+let old=AtlasWorld.create(atlas);delete old.people;delete old.factions;delete old.personalTies;delete old.politicalHistory;delete old.politicsEdition;let treasury=old.domains.map(d=>d.gb);AtlasWorld.migrate(old,atlas);assert(D.validate(old,atlas));assert.deepEqual(old.domains.map(d=>d.gb),treasury);assert(old.holdings.every(h=>P.person(old,h.holder)));
+console.log("PASS:",w.people.length,"people,",w.people.filter(p=>!p.blood).length,"unblooded,",w.personalTies.length,"personal ties,",w.factions.length,"factions,",w.holdings.length,"named holdings; appointments, vacancy, succession, pressure, migration, UI and profiles verified.");
+`,ctx)
