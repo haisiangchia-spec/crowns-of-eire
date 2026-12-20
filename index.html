@@ -129,26 +129,300 @@ const calendar=[
  ["Geimhreadh · Winter","Samhain","1 Samhain","Samhain (Nov), Nollaig (Dec), Eanáir (Jan)","Feasts of remembrance, ancestral obligations, Otherworld crossings and winter quarters."]
 ];
 const bestiary=[
- ["Fomorian shore-warrior","Fomorian courts","Giant or Humanoid","Ogre or Bandit Captain, depending on size","Sea tribute collector or warrior mercenary; distinguish political allegiance from ancestry."],
- ["Fomorian sea-lord","Fomorian courts","Giant","Hill Giant or Storm Giant","Commands a coastal fortress; bargains, storms and debts precede battle."],
- ["Eye-marked Fomorian","Fomorian courts","Giant","Stone Giant, with custom gaze","A lieutenant altered by Balor's curse. Telegraphed gaze and cover-based counterplay; Assign the gaze effect before the encounter."],
- ["Balor of the Evil Eye","Fomorian courts","Giant (unique)","Custom legendary encounter","The campaign adversary. His eye is a mythic supernatural weapon; Its unique encounter profile is determined by the campaign confrontation."],
- ["Mountain giant","Giants and wild beasts","Giant","Hill Giant","A territorial upland giant; may demand a riddle, cattle or a boundary settlement."],
- ["Stone giant of the causeway","Giants and wild beasts","Giant","Stone Giant","Ancient builder, guardian or challenger whose quarrels reshape the coastline."],
- ["Great boar","Giants and wild beasts","Beast","Giant Boar","Royal hunt, ruined crops or an enchanted animal; not every hunt requires killing."],
- ["Otherworld hound","Giants and wild beasts","Fey","Dire Wolf with custom traits","A pale hound with red ears that guards a mound or tracks a broken oath."],
- ["Salmon of wisdom","Giants and wild beasts","Beast or Fey","Noncombat encounter","A singular sacred animal whose knowledge is a quest reward, not repeatable loot."],
- ["Oilliphéist","Giants and wild beasts","Dragon","Adult Dragon (see stat block index) or Giant Constrictor Snake","A vast serpent of lakes and rivers; a unique legendary variant can threaten an entire province."],
- ["Aos Sí mound-host","Otherworld","Fey","Fey NPC or spellcasting NPC","The inhabitants of sacred mounds; may offer hospitality, bargains or gifts with conditions."],
- ["Púca","Otherworld","Fey","Custom shapeshifter, use a suitable beast profile in each form","Shifts into animal or human guise; a guide, trickster or danger according to the tale."],
- ["Each uisce","Otherworld","Fey","Giant Sea Horse or custom aquatic predator","Water-horse that entices travellers into dangerous water; escape and rescue are valid outcomes."],
- ["Leprechaun","Otherworld","Fey","Noncombat NPC","Solitary shoemaker and keeper of elusive wealth; test wit rather than making it a routine foe."],
- ["Far darrig (Fear Dearg)","Otherworld","Fey","Custom trickster","Red-clad faerie whose pranks twist hospitality, perception and promises."],
- ["Bean Sí","Death and curses","Fey or Undead","Ghost for hostile variant; Banshee (outside SRD) if available","Traditionally a death omen often attached to a family; normally a warning or messenger, not an enemy."],
- ["Dullahan / headless rider","Death and curses","Undead","Wight mounted on a Warhorse Skeleton","Harbinger of death; the rider's summons should be a puzzle or omen before a fight."],
- ["Sluagh of the restless dead","Death and curses","Undead","Specter or Ghost encounter","A wandering host threatening sleepers and isolated travellers; ritual and sanctuary may disperse it."],
- ["Abhartach","Death and curses","Undead","Vampire Spawn or Vampire","A tyrant returned from burial; folklore-inspired local curse, not a species."],
- ["Awnsheghlien","Death and curses","Original type or curse-altered type","Unique afflicted creature","A person or beast transformed by the Curse of the Eye; build from its original identity and story."]
+ {
+  "name": "Fomorian shore-warrior",
+  "family": "Fomorian courts",
+  "mode": "Direct reskin",
+  "type": "Large Giant or Medium Humanoid",
+  "sources": [
+   [
+    "Ogre",
+    312
+   ],
+   [
+    "Bandit Captain",
+    261
+   ]
+  ],
+  "mechanics": "Choose the Ogre for a giant shore-warrior or the Bandit Captain for a human-sized Fomorian. Use the chosen stat block unchanged, including its creature type, size, CR, and actions. Describe its weapons as a club, spear or sea-raider’s blade; any renamed weapon retains its original rules.",
+  "lore": "Tribute collectors, mercenaries and coastal warriors; allegiance is individual, not inherent."
+ },
+ {
+  "name": "Fomorian sea-lord",
+  "family": "Fomorian courts",
+  "mode": "Direct reskin",
+  "type": "Huge Giant",
+  "sources": [
+   [
+    "Hill Giant",
+    298
+   ],
+   [
+    "Storm Giant",
+    330
+   ]
+  ],
+  "mechanics": "A lesser sea-lord uses the Hill Giant; a storm-commanding sea-king uses the Storm Giant. Keep the selected profile unchanged. A Storm Giant’s flight represents magical storm-walking and its other abilities work normally.",
+  "lore": "Coastal fortresses, sea tribute, disputes and supernatural storms."
+ },
+ {
+  "name": "Eye-marked Fomorian",
+  "family": "Fomorian courts",
+  "mode": "Conversion",
+  "type": "Huge Giant",
+  "sources": [
+   [
+    "Stone Giant",
+    330
+   ]
+  ],
+  "mechanics": "Use the Stone Giant profile. Add Eye Glare (Action; Recharge 5–6): choose one creature within 60 feet that the giant can see and that is not behind total cover. DC 15 Constitution save. Failure: 4d8 Necrotic damage and Blinded until the end of the target’s next turn; success: half damage and no condition. Eye Glare is a separate action, never part of Multiattack. Remove Deflect Missile. All remaining Stone Giant features are unchanged.",
+  "lore": "Balor’s afflicted servant. Its eye visibly glows before combat; total cover breaks the gaze."
+ },
+ {
+  "name": "Balor of the Evil Eye",
+  "family": "Fomorian courts",
+  "mode": "Unique legendary conversion",
+  "type": "Huge Giant",
+  "sources": [
+   [
+    "Storm Giant",
+    330
+   ]
+  ],
+  "mechanics": "Use the Storm Giant’s statistics, including AC 16 and HP 230. Remove its flying and swimming speeds, Amphibious trait and Lightning Storm action; Walking Speed 50 ft. Change Lightning damage in its Storm Sword and Thunderbolt to Necrotic, naming them Ruin Blade and Ruin Bolt; retain the other attack effects and Multiattack. Add Legendary Resistance (2/day): turn a failed saving throw into a success. Add two legendary action uses, refreshed at the start of its turn: after another creature’s turn, spend one use to move up to half Speed without provoking Opportunity Attacks, or two uses to make one Ruin Blade or Ruin Bolt attack. One option per trigger; none while Incapacitated. Evil Eye (Recharge 5–6): as a Bonus Action, open the eye and declare a fixed 90-foot-long, 15-foot-wide line from Balor’s space. The line is visible and remains fixed. At the start of his next turn, before moving or taking actions, release the gaze: each creature in the line without total cover from Balor makes a DC 18 Dexterity save; failure deals 8d8 Necrotic damage and causes Blinded until the end of that creature’s next turn; success halves damage and avoids Blinded. Opening the eye spends its use; roll to recharge on turns after the gaze resolves or is cancelled. The gaze is cancelled if Balor moves, becomes Incapacitated, or dies before release. There is no additional gaze effect or attack on cancellation.",
+  "lore": "High-tier campaign antagonist. The fixed line creates a round of warning in which heroes can take cover, interrupt Balor or move aside; campaign relics and allies are separate encounter elements."
+ },
+ {
+  "name": "Mountain giant",
+  "family": "Giants and wild beasts",
+  "mode": "Direct reskin",
+  "type": "Huge Giant",
+  "sources": [
+   [
+    "Hill Giant",
+    298
+   ]
+  ],
+  "mechanics": "Use the Hill Giant stat block unchanged. Its club and thrown stones can be described with regional weapons without changing their statistics.",
+  "lore": "Upland giant who may request cattle, a riddle or a boundary settlement."
+ },
+ {
+  "name": "Stone giant of the causeway",
+  "family": "Giants and wild beasts",
+  "mode": "Direct reskin",
+  "type": "Huge Giant",
+  "sources": [
+   [
+    "Stone Giant",
+    330
+   ]
+  ],
+  "mechanics": "Use the Stone Giant stat block unchanged. Its rock-throwing and missile-deflection abilities represent supernatural skill with stone.",
+  "lore": "Guardian, builder or challenger at a causeway or ancient stonework."
+ },
+ {
+  "name": "Great boar",
+  "family": "Giants and wild beasts",
+  "mode": "Direct reskin",
+  "type": "Large Beast",
+  "sources": [
+   [
+    "Giant Boar",
+    349
+   ]
+  ],
+  "mechanics": "Use the Giant Boar profile unchanged, including its charge effect and Bloodied Fury.",
+  "lore": "Hunt, crop destruction or a sacred animal guarded by local custom."
+ },
+ {
+  "name": "Otherworld hound",
+  "family": "Giants and wild beasts",
+  "mode": "Conversion",
+  "type": "Large Fey",
+  "sources": [
+   [
+    "Dire Wolf",
+    347
+   ]
+  ],
+  "mechanics": "Use the Dire Wolf stat block, changing its creature type from Beast to Fey. Add Oath Scent: Advantage on Wisdom (Survival) checks to track a creature whose oath it personally witnessed, while that creature is on the same plane. It does not know a target’s position automatically or ignore concealment. Keep all attacks, HP, senses and other features unchanged.",
+  "lore": "A white, red-eared hound that guards sacred mounds or pursues oath-breakers."
+ },
+ {
+  "name": "Salmon of wisdom",
+  "family": "Giants and wild beasts",
+  "mode": "Noncombat encounter",
+  "type": "Sacred Beast",
+  "sources": [],
+  "mechanics": "Run the encounter as three successful DC 15 ability checks before two failures across the party. Use Wisdom (Survival) to locate the salmon, Intelligence (Nature) to understand its habits, and Intelligence (History) or Charisma (Performance) to interpret or perform the ritual; each character makes one check per attempt and the same approach cannot be repeated without a changed circumstance. On success, the salmon grants one truthful answer about a significant mystery known to the Otherworld and one participating character gains Heroic Inspiration. On failure it escapes until the next season; no reward. It grants no permanent attribute or skill increase.",
+  "lore": "A singular source of prophetic wisdom, not an ordinary monster or a source of repeatable advancement."
+ },
+ {
+  "name": "Oilliphéist",
+  "family": "Giants and wild beasts",
+  "mode": "Conversion + greater reskin",
+  "type": "Huge or Gargantuan Dragon",
+  "sources": [
+   [
+    "Giant Constrictor Snake",
+    350
+   ],
+   [
+    "Dragon Turtle",
+    281
+   ]
+  ],
+  "mechanics": "For a river wyrm, use the Giant Constrictor Snake, change creature type to Dragon, add Amphibious (can breathe air and water), and keep its remaining statistics and constriction rules. For a great lake or sea wyrm, use the Dragon Turtle profile unchanged including its swim speed, attacks and scalding breath; describe the shell as thick overlapping scales instead of changing AC.",
+  "lore": "Serpents of rivers, loughs and sea lochs. Greater wyrms are set-piece threats, not routine wildlife."
+ },
+ {
+  "name": "Aos Sí mound-host",
+  "family": "Otherworld",
+  "mode": "Conversion",
+  "type": "Medium Fey",
+  "sources": [
+   [
+    "Dryad",
+    282
+   ]
+  ],
+  "mechanics": "Use the Dryad profile. Rename Vine Lash and Thorn Burst as Faerie Lash and Thorn Dart without changing mechanics. Replace Tree Stride with Mound Step (Bonus Action): while within 5 feet of a standing stone, mound entrance or Large or larger natural tree, teleport to an unoccupied space within 5 feet of another such feature within 60 feet. Keep spellcasting, other traits and statistics unchanged.",
+  "lore": "A faerie courtier who rewards hospitality, remembers debts and bargains over access to the Otherworld."
+ },
+ {
+  "name": "Púca",
+  "family": "Otherworld",
+  "mode": "Conversion",
+  "type": "Fey; variable size",
+  "sources": [
+   [
+    "Doppelganger",
+    280
+   ]
+  ],
+  "mechanics": "Use the Doppelganger, changing creature type to Fey. Replace Shape-Shift with the following Bonus Action: adopt a Medium or Small human form (Speed 30 ft.), Large horse (Speed 50 ft.), Tiny hare (Speed 40 ft.) or Tiny raven (Speed 10 ft., Fly 40 ft.), or return to its Medium true form (Speed 30 ft.). Only size and movement change; use the same AC, HP, ability scores, saving throws, actions and damage in every form. Rename Slam as Faerie Strike. Equipment does not transform or merge. It cannot adopt flight in other forms. Retain its other features.",
+  "lore": "A shapeshifting guide, trickster or foe. Its form may conceal identity but does not grant extra attacks or beast stat blocks."
+ },
+ {
+  "name": "Each uisce",
+  "family": "Otherworld",
+  "mode": "Conversion",
+  "type": "Large Fey",
+  "sources": [
+   [
+    "Warhorse",
+    364
+   ]
+  ],
+  "mechanics": "Use the Warhorse. Change type to Fey; add Swim Speed 50 ft. and Amphibious. Increase Intelligence to 10 (modifier/save +0) and grant understanding of Common. Add Clinging Hide: a creature that voluntarily mounts the horse becomes Grappled by it (escape DC 14); the horse can carry that rider at full Speed, including while swimming. The rider can use an Action to attempt the normal grapple escape check, and another creature within reach can use an Action and succeed on DC 14 Strength (Athletics) to free the rider. Grapple ends if the horse is Incapacitated or the rider is moved beyond its reach. Add Lure (Action; 1/day): one creature within 30 feet that can see the horse makes a DC 12 Wisdom save; failure causes Charmed until the end of the horse’s next turn or until damaged. The charm alone never forces mounting. Use normal underwater combat and suffocation rules; no instant drowning.",
+  "lore": "A water-horse that deceives travellers into riding it and then plunges into a river or lough. Escaping, rescue and a bargain are valid outcomes."
+ },
+ {
+  "name": "Leprechaun",
+  "family": "Otherworld",
+  "mode": "Conversion / noncombat",
+  "type": "Small Fey",
+  "sources": [
+   [
+    "Sprite",
+    329
+   ]
+  ],
+  "mechanics": "Use the Sprite’s AC, HP, ability scores, skills, senses and languages. Change size to Small; walking Speed 30 ft., remove flying Speed. Remove all damaging attacks and Heart Sight; retain Invisibility. Add Cobbler’s Escape (Bonus Action; 1/day): teleport up to 30 feet to an unoccupied space with cover that it can see. To win a wager, complete two successful DC 13 ability checks before two failures (Intelligence (Investigation) for riddles or Charisma (Persuasion/Deception) for a bargain, with a different approach per roll). Success grants one agreed reward, such as a local clue or a small coin purse; failure lets the leprechaun leave free of obligation. No automatic wish or treasure hoard.",
+  "lore": "A solitary shoemaker and keeper of small treasures; not a creature to farm for loot."
+ },
+ {
+  "name": "Far darrig (Fear Dearg)",
+  "family": "Otherworld",
+  "mode": "Conversion",
+  "type": "Small Fey",
+  "sources": [
+   [
+    "Sprite",
+    329
+   ]
+  ],
+  "mechanics": "Use the Sprite; change size to Small, set walking Speed to 30 ft. and remove flying Speed. Remove all damaging attacks and Heart Sight; retain Invisibility. Add False Footfall (Action; Recharge 5–6): one creature within 60 feet that can hear the faerie makes a DC 12 Wisdom save; on failure it cannot take Reactions until the end of its next turn, and has Disadvantage on the next Wisdom (Perception) check it makes before that time. No damage. A tribute of food and a correctly observed hospitality custom can end a prank at the faerie’s discretion.",
+  "lore": "A red-clad trickster who misleads travellers and mocks violations of hospitality."
+ },
+ {
+  "name": "Bean Sí",
+  "family": "Death and curses",
+  "mode": "Omen / hostile conversion",
+  "type": "Medium Undead",
+  "sources": [
+   [
+    "Ghost",
+    287
+   ]
+  ],
+  "mechanics": "Ordinary omen: the party hears a keening voice before a death or disaster; a successful DC 13 Intelligence (Religion) or Wisdom (Insight) check identifies the family or place to which the omen refers. The omen causes no damage, forced death or compulsory combat. For a hostile manifestation, use Ghost and remove Possession. Add Keening Wail (Action; Recharge 5–6): every other creature within 30 feet that can hear it makes a DC 13 Wisdom save; failure: 3d6 Psychic damage and Frightened until the end of the target’s next turn; success: half damage and no condition. Remaining Ghost abilities are unchanged.",
+  "lore": "Usually a warning spirit attached to a family; a hostile apparition is an exceptional curse."
+ },
+ {
+  "name": "Dullahan / headless rider",
+  "family": "Death and curses",
+  "mode": "Mounted conversion",
+  "type": "Medium Undead with Large Undead mount",
+  "sources": [
+   [
+    "Wight",
+    341
+   ],
+   [
+    "Warhorse Skeleton",
+    326
+   ]
+  ],
+  "mechanics": "Use the Wight and Warhorse Skeleton as separate creatures with separate Hit Points. The headless rider perceives normally through its supernatural senses; retain the Wight’s senses. Rename its sword attack as a bone whip, increasing that attack’s reach to 10 feet and leaving its attack modifier and damage unchanged. Add Name of the Condemned (Action; 1/day): one creature within 60 feet whose name the rider knows and that can hear it makes a DC 13 Wisdom save; failure: 2d6 Necrotic damage and Frightened until the end of its next turn; success: half damage and no condition. Choose controlled or independent mount under normal mounted combat rules. No forced death from hearing a name. Life Drain retains its damage and maximum-HP reduction but does not raise a slain victim as a Zombie.",
+  "lore": "A headless harbinger whose warnings can be resolved through a quest or the right ritual."
+ },
+ {
+  "name": "Sluagh of the restless dead",
+  "family": "Death and curses",
+  "mode": "Group encounter",
+  "type": "Undead",
+  "sources": [
+   [
+    "Specter",
+    327
+   ],
+   [
+    "Ghost",
+    287
+   ]
+  ],
+  "mechanics": "Run the host as 2–4 Specters; a stronger procession may include one Ghost. Each uses its own unmodified profile, initiative and Hit Points; there is no additional swarm stat block or automatic extra damage. To disperse the host without destroying it, a character at a sanctuary, grave or consecrated threshold can spend an Action attempting DC 14 Intelligence (Religion) or Charisma (Performance). Three party successes before two failures cause the host to retreat for the night; on failure the ritual is exhausted and combat continues. Each attempt takes an Action during combat.",
+  "lore": "A wandering host of the restless dead. Burial rites, sanctuary and reconciliation can end its threat."
+ },
+ {
+  "name": "Abhartach",
+  "family": "Death and curses",
+  "mode": "Direct reskin",
+  "type": "Medium Undead",
+  "sources": [
+   [
+    "Vampire Spawn",
+    334
+   ],
+   [
+    "Vampire",
+    335
+   ]
+  ],
+  "mechanics": "Use the Vampire Spawn for an afflicted retainer or the Vampire for Abhartach himself. Use the chosen profile and all printed weaknesses, regeneration and combat traits unchanged. A burial-related quest can reveal or enable the monster’s existing weaknesses; it is not a free automatic kill.",
+  "lore": "An ancient tyrant returned from burial; a local scourge whose supernatural nature differs from the Fomorians."
+ },
+ {
+  "name": "Awnsheghlien",
+  "family": "Death and curses",
+  "mode": "NPC curse template",
+  "type": "Original creature type",
+  "sources": [],
+  "mechanics": "Use the afflicted creature’s original stat block, preserving type, size, AC, HP, actions and proficiency bonus. At 1–3 curse marks apply the Curse of the Eye rules only. At 4 marks choose one mutation for an NPC: (1) Eye Scar (Action; Recharge 5–6): one creature visible within 30 feet and not behind total cover makes a Constitution save, DC 8 + the afflicted creature’s Proficiency Bonus + its Constitution modifier (minimum 12, maximum 18). Failure deals 2d6 Necrotic damage plus 1d6 for each point of its Proficiency Bonus above +2 and causes Blinded until the end of its next turn; success halves damage and avoids Blinded. (2) Twisted Hide: +1 AC and Resistance to Necrotic damage. (3) Warped Strength: one existing melee attack gains 5 feet of reach, and once per turn when it hits it deals an extra 1d6 Necrotic damage. Only one mutation, never added repeatedly; it is lost when the NPC falls below 4 marks. A player character uses the existing Curse of the Eye rules and does not automatically gain this NPC mutation.",
+  "lore": "A cursed individual, not a people or species. The original creature’s identity and story determine the mutation."
+ }
 ];
 const srdPDF="https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf";
 function externalRule(label,url){return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>'}
@@ -159,8 +433,6 @@ const speciesPages={Human:86,Orc:86,Elf:84,Dwarf:84,Halfling:86,Gnome:85};
 const nonSRDFeats=["Musician","Crafter","Healer","Lucky","Tough"];
 const featArticle="https://www.dndbeyond.com/posts/1785-the-backgrounds-and-origin-feats-in-the-2024";
 function featRef(label){return nonSRDFeats.includes(label)?externalRule(label+" (PHB; outside SRD)",featArticle):srd(87,label)}
-const monsterPages={"Adult Dragon":2,"Ogre":312,"Bandit Captain":261,"Hill Giant":298,"Storm Giant":330,"Stone Giant":330,"Giant Boar":349,"Dire Wolf":347,"Giant Constrictor Snake":350,"Giant Seahorse":353,"Ghost":287,"Wight":341,"Warhorse Skeleton":326,"Specter":327,"Vampire Spawn":334,"Vampire":335};
-function monsterRefs(value){const keys=Object.keys(monsterPages).sort((a,b)=>b.length-a.length);const pattern=new RegExp(keys.join("|").replace("Giant Seahorse","Giant Sea ?Horse"),"gi");let last=0,out="";for(const m of value.matchAll(pattern)){const name=keys.find(k=>k.toLowerCase().replace(/ /g,"")===m[0].toLowerCase().replace(/ /g,""));if(!name)continue;out+=esc(value.slice(last,m.index))+srd(monsterPages[name],m[0]);last=m.index+m[0].length}return (out+esc(value.slice(last))).replace("Banshee (outside SRD)",externalRule("Banshee (outside SRD; legacy reference)","https://www.dndbeyond.com/monsters/17089-banshee"))}
 function titleTable(headers,rows,format=null){return '<div class="scroll"><table class="setting-table"><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>'<td data-label="'+esc(headers[i])+'">'+(format?format(x,i,row):esc(x))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'}
 // Editorial convention: GitHub Pages contains adopted rules, not proposals or balance commentary. Link each external D&D mechanic to its SRD 5.2.1 PDF page in a new tab; label non-SRD options explicitly. Unimplemented subsystems are outside these rules.
 // Heritage packages replace, never stack with, core species packages.
@@ -178,7 +450,7 @@ function classRules(){return '<p>Celtic culture centres the <b>Warrior, Druid an
 function backgroundRules(){return '<p>Choose one background reflecting actual upbringing, trade or training; cultural affiliations do not restrict access. Church Acolyte and Monastic Novice require Imperial Church adherence, not Roman ancestry. Each of these original 2024-compatible backgrounds grants the listed ability choices (one +2 and another +1, or all three +1, maximum 20), two skill proficiencies, one tool proficiency, and one Origin feat. Where a tool type requires choice, choose one instrument or gaming set. Starting equipment: 50 GP to purchase appropriate gear, in addition to class equipment or class starting gold; no additional free gear package. If a proficiency duplicates another feature apply the standard character-creation replacement rule.</p>'+titleTable(["Background","Ability choices","Skills","Tool","Origin feat"],backgrounds,(x,i)=>i===4?featRef(x):i===3?srd(93,x):esc(x))+'<p>Apply the chosen heritage and background independently. A background does not grant a second heritage package.</p>'+refs([83,"Backgrounds"],[192,"Creating a background"],[87,"Origin feats"],[89,"Equipment"],[93,"Tools"])+''}
 function faithRules(){return '<p>The Gaelic religion honours many powers, above all the Tuatha Dé Danann. A king may honour Ériu for sovereignty, Lugh at an assembly and Manannán before sailing. Druids oversee the sacred cycle, bards preserve ritual knowledge, and shrine priests serve particular cults. Temple holdings represent networks of worship and law, not necessarily buildings.</p><p>Mythological figures and their associations vary across tales. The symbols, cleric domain associations and sacred bloodline associations below are original campaign interpretations, not a canonical ancient pantheon or a claim about historical ritual practice. Use the indicated domains where the corresponding 2024 subclass is available. The SRD contains Life Domain; other domains require the relevant sourcebook. These associations do not create new subclasses.</p>'+titleTable(["Power","Sphere","Symbol / observance","Cleric domains","Bloodline"],gods,(x,i)=>i===3?x.split(", ").map(d=>d==="Life"?srd(40,d):esc(d)+" (outside SRD)").join(", "):esc(x))+'<p><b>Overseas worship.</b> Northmen honour a northern polytheistic pantheon of sea, thunder, harvest and oath powers; Cymru and Caledonia venerate their own regional Celtic powers. The Norman Marches contain both Christian-inspired Imperial Church adherents and communities retaining ancestral polytheism. The unique monotheistic faith is the <b>Imperial Church of the One God</b>, founded in dwarven Roma: one creator, sacred canon, bishoprics, monasteries, relics and consecrated orders. Saints are not separate gods. The Stone Empire actively colonises and proselytises through settler colonies, missionary houses, charitable institutions and political patronage. Many Norman houses and some Gaelic households have already converted. The Church welcomes converts; its Paladins must be consecrated adherents, and its Clerics and Monks may come from any converted people. Its religious mission and imperial ambitions need not always coincide. Worship and divine bloodline are independent; Church members do not automatically possess sacred blood, nor does faith alone grant a new bloodline.</p><p>Balor is a Fomorian tyrant and a forbidden patron, not an inevitable enemy of every Fomorian. His gift is distinct from the Curse of the Eye. Only the lineages listed in Sacred Blood and Sovereignty have established bloodline rules.</p>'+refs([36,"Cleric"],[40,"Life Domain"],["https://www.dndbeyond.com/sources/dnd/phb-2024","Additional domains (PHB; outside SRD)"])}
 function calendarRules(){return '<p>The four Gaelic festivals open three-month domain seasons. The campaign uses the following Irish month names as a readable fantasy calendar, not a reconstruction of an ancient civil calendar; the twelve-month cycle. Campaign Year 1 starts at Imbolc; Samhain is the sacred transition to winter, and can mark the ritual new year. The campaign year counter advances at the next Imbolc to preserve continuity.</p>'+titleTable(["Season","Festival","Festival date","Months","Campaign customs"],calendar)+'<p>Each month permits one standard domain action per ruler, with adventuring and strategic movement handled separately. At each seasonal opening collect RP and GB; festivals are excellent occasions for assemblies, court diplomacy, rumours, sacrifices or Otherworld encounters. Festivals do not grant automatic mechanical modifiers.</p>'}
-function bestiaryRules(){return '<p>Irish sagas and later folklore are the primary inspiration. Populate the land with people, animals, giants, Fomorian courts, faerie hosts and haunted sites rather than importing a generic D&D monster ecology. Standard 2024 beast and NPC profiles remain available. Use the listed base creature statistics when an encounter calls for combat. The DM chooses the appropriate base creature and assigns any custom traits for a unique creature before the encounter.</p>'+titleTable(["Creature","Family","Creature type","5e base profile","Encounter use"],bestiary,(x,i)=>i===3?monsterRefs(x):esc(x))+'<p><b>Setting distinctions.</b> A human-like Northman (Orc heritage) is not a Fomorian. Giants are diverse independent beings and Fomorians are a mythic people, not automatically evil. The Aos Sí are the Otherworld hosts of Éire, not the human-like Cymry (Elf heritage). Many faeries, omens and ancestral spirits should lead to bargains, mysteries and safeguards rather than routine combat. Generic goblinoids, planar fiends and other iconic fantasy monsters are exceptional unless reworked as appropriate mythic creatures.</p>'+refs([254,"Monster statistics"],[258,"Monsters A–Z"],[344,"Animals"],[202,"Combat encounters"])}
+function bestiaryRules(){return '<p>Irish sagas and folklore shape Éire’s creatures. A <b>Direct reskin</b> uses the linked SRD stat block in full; a <b>Conversion</b> changes only the features expressly listed. Unchanged statistics, actions, conditions and saves come from the linked profile. A noncombat or group encounter has its own resolution rules. The printed CR applies to the original SRD profile; for converted creatures the DM uses that CR as an encounter-building estimate, not a recalculated rating.</p>'+[...new Set(bestiary.map(x=>x.family))].map(f=>'<h4>'+esc(f)+'</h4>'+bestiary.filter(x=>x.family===f).map(x=>'<details class="creature-entry"><summary>'+esc(x.name)+'</summary><div class="card"><p class="muted">'+esc(x.mode+' · '+x.type)+'</p>'+(x.sources.length?'<p><b>Base stat block:</b> '+x.sources.map(([name,page])=>srd(page,name+' · p. '+page)).join(' · ')+'</p>':'')+'<p>'+esc(x.lore)+'</p><p><b>Encounter rules.</b> '+esc(x.mechanics)+'</p></div></details>').join('')).join('')+'<p><b>Setting distinctions.</b> Northmen are not Fomorians. Giants and Fomorians have independent motives and allegiances; the Aos Sí are the Otherworld hosts, not human-like Cymry. Many faeries, omens and ancestral spirits lead to bargains, mysteries and safeguards rather than routine combat.</p>'+refs([6,"Ability checks"],[7,"Saving throws"],[14,"Movement and attacks"],[15,"Mounted combat"],[16,"Underwater combat"],[17,"Resistance"],[176,"Conditions and rules glossary"],[193,"Narrative curses"],[202,"Combat encounters"],[254,"Monster statistics"])}
 function curseRules(){return '<p><b>Awnsheghlien — the Curse of the Eye.</b> The borrowed Birthright term names a supernatural affliction, not a species, ethnic identity or synonym for Fomorians. The curse allows a mortal, giant or other being to be reshaped by the destructive divine force associated with Balor. Blooded and unblooded creatures can be afflicted; inheriting Balor’s bloodline does not itself make anyone cursed. The Irish name used in-world is simply the <i>Curse of the Eye</i>.</p><p><b>Curse exposure:</b> a specific major exposure (deliberate forbidden ritual, knowingly drawing on a tainted relic or a dangerous bloodtheft story event) calls for a DC 15 Wisdom save; no more than one save per meaningful exposure. On a failure add 1 corruption mark, to a maximum of 4. A success prevents that mark. Ordinary casting, combat, ancestry, or using untainted blood gifts never triggers the curse.</p>'+titleTable(["Marks","State","Effect"],[["0","Clear","No curse effect."],["1","Marked","A visible or supernatural sign, chosen with the DM; no numerical penalty."],["2","Twisted","A supernatural alteration becomes manifest. It may expose the curse to observers; any power uses an existing approved feature, never an extra free feature."],["3","Bound","The curse creates a specific story compulsion or costly obligation agreed with the player; no automatic alignment or loss of character control."],["4","Awnshegh","Major transformation. DM designs a unique creature or continuing PC complication from the original profile; character agency retained unless player agrees to a different outcome."]])+'<p>A successful cleansing quest, fulfilment of a broken oath, or destruction of the tainted source can remove a mark at DM discretion. A '+srd(158,"Remove Curse")+' spell can suppress an immediate curse effect where appropriate but does not erase an entire campaign-scale transformation; reversing stage 4 requires a dedicated resolution. Track marks in the character record. Unique transformation powers are determined by the DM; bloodtheft follows the sacred bloodline rules.</p>'+refs([7,"Saving throws"],[158,"Remove Curse"],[193,"Narrative curses"])}
 const contactSites=[
  ["Áth Cliath / Dubhlinn (Dublin)","Laigin; Liffey estuary","Norse longphort and major trading town; Norman power later","Northmen dock guilds and Gaelic wardens contest control of a rich mixed port. Marcher claimants seek a castle charter."],
@@ -251,7 +523,7 @@ const iconPaths={
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[name]||"")+'</svg>'}
 function cardTitle(name,title){return '<div class="card-title"><span class="card-icon">'+icon(name)+'</span><h3>'+title+'</h3></div>'}
 let tab="Overview",selected="m1",filter="All";
-function render(){ $("nav").innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(tab===t?"active":"")+'" '+(tab===t?'aria-current="page"':"")+'>'+icon(t)+'<span>'+t+'</span></button>').join(""); $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();window.scrollTo(0,0)});const f={Overview:overview,Rules:rulePage,Atlas:atlasPage,"Domain desk":domainPage,Characters:charactersPage,Chronicle:chroniclePage};$("main").innerHTML=f[tab]()+(storageError?'<p class="notice">'+esc(storageError)+'</p>':'')+'<footer>'+knotMark+'<span>Rules v0.2.3 · Original mythic setting · Saves remain on this device</span></footer>';if(tab==="Atlas")bindAtlas();if(tab==="Domain desk")bindDomain();if(tab==="Characters")bindCharacters();if(tab==="Chronicle")bindChronicle();if(tab==="Overview")$("main").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;render()})}
+function render(){ $("nav").innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(tab===t?"active":"")+'" '+(tab===t?'aria-current="page"':"")+'>'+icon(t)+'<span>'+t+'</span></button>').join(""); $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();window.scrollTo(0,0)});const f={Overview:overview,Rules:rulePage,Atlas:atlasPage,"Domain desk":domainPage,Characters:charactersPage,Chronicle:chroniclePage};$("main").innerHTML=f[tab]()+(storageError?'<p class="notice">'+esc(storageError)+'</p>':'')+'<footer>'+knotMark+'<span>Rules v0.2.4 · Original mythic setting · Saves remain on this device</span></footer>';if(tab==="Atlas")bindAtlas();if(tab==="Domain desk")bindDomain();if(tab==="Characters")bindCharacters();if(tab==="Chronicle")bindChronicle();if(tab==="Overview")$("main").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;render()})}
 function overview(){return '<section class="hero"><div class="hero-copy"><div class="eyebrow">Mythic Éire</div><h2>The island before the crown</h2><p>Five rival regions, ancient sacred sites and a threat beyond the western horizon. Three heroes will decide what a united Éire means.</p><button class="button-icon" data-go="Atlas">Explore the atlas '+icon("arrow")+'</button></div><div class="hero-visual"><img src="assets/eire-stones.webp" width="1000" height="667" alt="Standing stones above misty Irish hills" onerror="this.remove()"><span class="hero-knot">'+knotMark+'</span></div></section><div class="stats overview-stats"><div class="stat"><b>5</b>Regional powers</div><div class="stat"><b>'+atlas.length+'</b>Territories</div><div class="stat"><b>3</b>Hero slots</div></div><div class="section-heading"><h3>Campaign workspace</h3></div><div class="layout overview-grid"><div class="card">'+cardTitle("Rules","Rules & atlas")+'<p>Review the fifth-edition adaptations and original atlas grounded in Irish myth and geography.</p><div class="actions"><button data-go="Rules">Read rules</button><button class="secondary" data-go="Atlas">Explore atlas</button></div></div><div class="card">'+cardTitle("Domain desk","Domain management")+'<p>Manage monthly actions, seasonal income, loyalty and holdings in a single-domain record.</p><div class="actions"><button data-go="Domain desk">Open domain desk</button></div></div><div class="card">'+cardTitle("Characters","Three heroes")+'<p>Reserve and develop the three character concepts before campaign casting and creation.</p><div class="actions"><button data-go="Characters">Character records</button></div></div><div class="card">'+cardTitle("Chronicle","Chronicle")+'<p>Record notes, rulings and events. Export or import your chronicle between devices.</p><div class="actions"><button data-go="Chronicle">Open chronicle</button></div></div></div>'}
 function rulePage(){return '<h2>Rules compendium</h2><p class="sub">Campaign rules for characters, the world and realm management. Core 2024 rules apply unless an Éire rule specifies an exception.</p>'+rules.map(r=>detail(...r)).join("")}
 function atlasPage(){const p=atlas.find(x=>x.id===selected);return '<h2>Atlas of Éire</h2><p class="sub">Original schematic of mythic regions; boundaries and province statistics belong to the campaign setting, not real historical borders.</p><div class="layout atlas-layout"><div class="card map-card"><canvas id="atlasMap" width="440" height="490" role="img" aria-label="Schematic island map of five regions. All territories can also be selected from the accessible list."></canvas><div class="map-caption"><div>'+Object.entries(regions).map(([n,v])=>'<span class="tag" style="background:'+v.color+'">'+n+'</span>').join("")+'</div><p><small>Select a marker or territory. Geography and routes are schematic.</small></p></div></div><div class="card"><div class="tag">'+esc(p.region)+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(regions[p.region].idea)+'</p><div class="stats"><div class="stat"><b>'+p.pop+'</b>Province rank</div><div class="stat"><b>'+(10-p.pop)+'</b>Source capacity</div></div><p><b>Terrain:</b> '+esc(p.terrain)+'</p><p><b>Political power:</b> '+esc(p.ruler)+'</p><p><b>Local tension:</b> '+esc(p.hook)+'</p><label>Filter region<select id="filter">'+["All",...Object.keys(regions)].map(x=>'<option '+(filter===x?"selected":"")+'>'+x+'</option>').join("")+'</select></label><div class="province-list">'+atlas.filter(x=>filter==="All"||x.region===filter).map(x=>'<button class="province '+(selected===x.id?"selected":"")+'" data-province="'+x.id+'">'+esc(x.name)+'<small>'+x.region+'</small></button>').join("")+'</div></div></div><div class="section-heading"><h3>The five regional powers</h3></div><div class="regiongrid">'+Object.entries(regions).map(([n,v])=>'<div class="card"><h3>'+n+'</h3><p>'+esc(v.idea)+'</p></div>').join("")+'</div><div class="section-heading"><h3>Beyond Éire &amp; contact routes</h3></div>'+detail("Overseas powers and historic contact points",worldAtlasRules(),true)+'\n'}
