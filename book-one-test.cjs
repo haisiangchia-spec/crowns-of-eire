@@ -4,6 +4,9 @@ const ctx=vm.createContext({console,assert,localStorage:{getItem(){return null},
 for(const file of ['index.html','domain-engine.js','domain-npc.js','heritage.js','atlas-world.js','politics-data.js','politics.js','domain-ui.js','heritage-ui.js','politics-ui.js','atlas-ui.js','gazetteer-data.js','gazetteer.js','atlas-links.js','gazetteer-ui.js','character-data.js','character-engine.js','npc-profiles.js','character-ui.js','campaign-data.js','campaign-engine.js','campaign-ui.js']){let s=fs.readFileSync(__dirname+'/'+file,'utf8');if(file.endsWith('.html'))s=s.split('<script>')[1].split('</script>')[0];vm.runInContext(s,ctx,{filename:file})}
 vm.runInContext(`
 const D=DomainEngine,P=CampaignEngine;assert(P.validateManuscript(CampaignData));let rows=P.sceneRows(CampaignData);assert.equal(rows.length,8);assert.equal(rows.flatMap(r=>r.chapter.scenes).length,24);
+let allScenes=rows.flatMap(r=>r.chapter.scenes),checks=allScenes.filter(s=>s.challenge.kind==="check");assert.equal(checks.length,11);for(let s of checks){let h=checkGuidance(s);assert(h.includes("<b>"+s.challenge.skill+"</b>"));assert(h.includes("DC "+s.challenge.dc));assert(h.includes("Advantage:")&&h.includes("Disadvantage:")&&h.includes("Major Success:")&&h.includes("Minor Success:"))}
+assert.equal(P.outcomeName({id:"strong"}),"Major Success");assert.equal(P.outcomeName({id:"weak"}),"Minor Success");assert.equal(P.outcomeName({id:"failure"}),"Failure");
+
 for(let mode of ["strong","weak","failure"]){
  let st=defaultState(),w=st.domainWorld=AtlasWorld.create(atlas);for(let d of w.domains)d.npc.mode="Manual";
  for(let i=0;i<3;i++){let b=CE.newBuild({name:["Test Crown","Test Voice","Test Flame"][i],class:["Fighter","Bard","Druid"][i],level:1,blood:5,lineage:["Lugh","Manannán","Dagda"][i],faith:"Tuatha Dé Danann"});st.characters[i]={...st.characters[i],...b,sheet:CE.initSheet(b)}}
@@ -11,6 +14,8 @@ for(let mode of ["strong","weak","failure"]){
  P.installMide(c,w,st);assert.equal(m.regent,"Test Crown");assert.equal(m.gb,gb);assert.equal(w.holdings.filter(h=>h.owner===m.id).length,holdings);assert.equal(w.units.filter(u=>u.owner===m.id).length,units);assert.equal(m.npc.mode,"Manual");assert(D.validate(w,atlas));
  P.startTransition(c,w,st);assert(P.resume(c,w,st,{rng:()=>15}).opened);assert.equal(P.playerExport(c,w).chapters[0].scenes.length,0);let sceneCount=0;
  while(!c.finished){let row=P.current(c),s=P.nextScene(c);while(s){if(!c.scenes[s.id])P.reveal(c,w);let r=c.scenes[s.id];assert.equal(r.status,"Revealed");
+   if(s.id==="s101"){state=st;let html=sceneCard(w,c,s,true);assert.equal((html.match(/name="outcome"/g)||[]).length,3);assert(!html.includes("Outcome branches"));assert(html.includes("Confirm selected outcome"));assert(html.includes("Hidden · automatic consequences"));assert(html.includes("Hidden · GM notes"));assert(!JSON.stringify(P.playerExport(c,w)).includes("Hidden · GM notes"));}
+
    if(s.cards?.length){let k=s.cards[0];let before=P.playerExport(c,w);assert(!JSON.stringify(before).includes(k.text));P.releaseCard(c,w,s.id,k.id);assert(JSON.stringify(P.playerExport(c,w)).includes(k.text));assert(!P.playerExport(c,w).chapters.at(-1).scenes.find(x=>x.title===s.title).readAloud);assert.throws(()=>P.releaseCard(c,w,s.id,k.id));}
    if(s.saga){P.publishScene(c,w,s.id)}
    if(s.challenge.kind==="check"){let dice=mode==="strong"?[20]:mode==="failure"?[1]:[12];P.roll(c,w,st,s.id,0,"Normal",dice)}
