@@ -9,9 +9,9 @@ for(let mode of ["strong","weak","failure"]){
  for(let i=0;i<3;i++){let b=CE.newBuild({name:["Test Crown","Test Voice","Test Flame"][i],class:["Fighter","Bard","Druid"][i],level:1,blood:5,lineage:["Lugh","Manannán","Dagda"][i],faith:"Tuatha Dé Danann"});st.characters[i]={...st.characters[i],...b,sheet:CE.initSheet(b)}}
  let c=st.campaign=P.create(CampaignData);assert.throws(()=>P.startTransition(c,w,st));const m=P.byCode(w,"mide"),gb=m.gb,holdings=w.holdings.filter(h=>h.owner===m.id).length,units=w.units.filter(u=>u.owner===m.id).length;
  P.installMide(c,w,st);assert.equal(m.regent,"Test Crown");assert.equal(m.gb,gb);assert.equal(w.holdings.filter(h=>h.owner===m.id).length,holdings);assert.equal(w.units.filter(u=>u.owner===m.id).length,units);assert.equal(m.npc.mode,"Manual");assert(D.validate(w,atlas));
- P.startTransition(c,w,st);assert(P.resume(c,w,st,{rng:()=>15}).opened);let sceneCount=0;
+ P.startTransition(c,w,st);assert(P.resume(c,w,st,{rng:()=>15}).opened);assert.equal(P.playerExport(c,w).chapters[0].scenes.length,0);let sceneCount=0;
  while(!c.finished){let row=P.current(c),s=P.nextScene(c);while(s){if(!c.scenes[s.id])P.reveal(c,w);let r=c.scenes[s.id];assert.equal(r.status,"Revealed");
-   if(s.cards?.length){let k=s.cards[0];let before=P.playerExport(c,w);assert(!JSON.stringify(before).includes(k.text));P.releaseCard(c,w,s.id,k.id);assert(JSON.stringify(P.playerExport(c,w)).includes(k.text));assert.throws(()=>P.releaseCard(c,w,s.id,k.id));}
+   if(s.cards?.length){let k=s.cards[0];let before=P.playerExport(c,w);assert(!JSON.stringify(before).includes(k.text));P.releaseCard(c,w,s.id,k.id);assert(JSON.stringify(P.playerExport(c,w)).includes(k.text));assert(!P.playerExport(c,w).chapters.at(-1).scenes.find(x=>x.title===s.title).readAloud);assert.throws(()=>P.releaseCard(c,w,s.id,k.id));}
    if(s.saga){P.publishScene(c,w,s.id)}
    if(s.challenge.kind==="check"){let dice=mode==="strong"?[20]:mode==="failure"?[1]:[12];P.roll(c,w,st,s.id,0,"Normal",dice)}
    let out=s.outcomes.find(o=>o.id===mode);P.resolve(c,w,st,s.id,out.id,{actor:2,confirmed:true,override:true,note:"Test adjudication"});sceneCount++;
