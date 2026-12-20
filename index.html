@@ -16,32 +16,418 @@ const regions={
 };
 // Original schematic atlas; not a historic map or a copy of a commercial game's layout.
 const atlas=[
- ["u1","Inis Eógain","Ulaid","Coastal hills",2,"House of the White Stag","Fisher clans fear a new sea levy.",[205,70]],
- ["u2","Grianán","Ulaid","Fortified ridge",3,"House of the Rowan Shield","A watchfire has gone dark on the northern ridge.",[153,100]],
- ["u3","Emain Macha","Ulaid","Grassland",4,"Court of the Red Branch","Two champions dispute succession.",[268,126]],
- ["u4","Glen of the Bann","Ulaid","Riverlands",3,"Bann Confederacy","Cattle crossings are contested.",[315,90]],
- ["c1","Tír Fhiachrach","Connacht","Coast",2,"Grey Gull Kin","Sea fog hides abandoned homesteads.",[104,165]],
- ["c2","Cruachan","Connacht","Grassland",4,"Court of the Ashen Spear","An old oath binds the royal mound.",[162,224]],
- ["c3","Maigh Tuired","Connacht","Stone plain",1,"Keepers of the Cairns","Unquiet stones remember a battle not yet ended.",[88,216]],
- ["c4","Conmaicne","Connacht","Mountain and bog",2,"Hearth of the Hazel","Pilgrims vanish along a wetland track.",[75,280]],
- ["m1","Tara","Mide","Royal hill",5,"Assembly of the Five Roads","The central throne awaits a recognized claimant.",[291,221]],
- ["m2","Brú na Bóinne","Mide","River and mounds",2,"Wardens of the White Mound","At winter dawn, a sealed passage opens.",[332,185]],
- ["m3","Uisneach","Mide","Open upland",3,"Circle of the Sacred Fire","Five rival embassies seek the same judgment.",[222,246]],
- ["m4","Brega","Mide","Boyne plain and coast",4,"Brega Compact","Drumanagh's Roman treaty enclave has requested new landing rights.",[338,260]],
- ["l1","Dubhlinn / Áth Cliath","Laigin","Liffey estuary",3,"House of the Bronze Oar","Northmen dock guilds and Gaelic wardens debate Marcher charter demands.",[358,291]],
- ["l2","Slíab Cualann","Laigin","Mountain forest",2,"Hounds of the Ridge","A feud threatens the mountain road.",[312,324]],
- ["l3","Mag Lifi","Laigin","River plain",4,"Liffey Hearths","A drought strains rival irrigation rights.",[275,298]],
- ["l4","Mag Mór","Laigin","Slaney lowlands and coastal approaches",3,"Kin of the Black Boar","Marcher envoys seek access to Loch Garman and Bannow Bay.",[279,379]],
- ["s1","Cashel","Mumu","Rocky hill",4,"Court of the Golden Ram","The stronghold's vassals expect a reckoning.",[220,346]],
- ["s2","Luimnech","Mumu","Shannon estuary",3,"Shannon Boatfolk","Northmen port guilds and Gaelic river kings contest tolls.",[158,331]],
- ["s3","Iarmumu","Mumu","Coastal mountains",2,"House of the Storm Oak","An old giant's road has been uncovered.",[77,379]],
- ["s4","Corcu Loígde","Mumu","Coast and woodland",2,"Copper Coast Kin","The smiths demand peace before a new levy.",[150,424]],
- ["s5","Dún Garbhán","Mumu","Coast",3,"Cliffs of the Heron","Raiders seek an anchorage beneath the cliffs.",[219,416]]
-].map(([id,name,region,terrain,pop,ruler,hook,xy])=>({id,name,region,terrain,pop,ruler,hook,xy}));
+ [
+  "u1",
+  "Inis Eógain",
+  "Ulaid",
+  "Coastal hills",
+  2,
+  [
+   220,
+   55
+  ]
+ ],
+ [
+  "u2",
+  "Grianán / Ailech",
+  "Ulaid",
+  "Fortified ridge",
+  3,
+  [
+   175,
+   99
+  ]
+ ],
+ [
+  "u3",
+  "Emain Macha",
+  "Ulaid",
+  "Grassland",
+  4,
+  [
+   281,
+   142
+  ]
+ ],
+ [
+  "u4",
+  "Glen of the Bann",
+  "Ulaid",
+  "Riverlands",
+  3,
+  [
+   300,
+   95
+  ]
+ ],
+ [
+  "u5",
+  "Tír Conaill",
+  "Ulaid",
+  "Atlantic coast & uplands",
+  3,
+  [
+   112,
+   75
+  ]
+ ],
+ [
+  "u6",
+  "Airgíalla",
+  "Ulaid",
+  "Lake and drumlin lands",
+  3,
+  [
+   228,
+   155
+  ]
+ ],
+ [
+  "u7",
+  "Dál Riata / Rathlin",
+  "Ulaid",
+  "Coastal glens & islands",
+  3,
+  [
+   330,
+   67
+  ]
+ ],
+ [
+  "c1",
+  "Tír Fhiachrach",
+  "Connacht",
+  "Coast and river",
+  2,
+  [
+   104,
+   165
+  ]
+ ],
+ [
+  "c2",
+  "Cruachan",
+  "Connacht",
+  "Grassland",
+  4,
+  [
+   156,
+   236
+  ]
+ ],
+ [
+  "c3",
+  "Maigh Tuired",
+  "Connacht",
+  "Stone plain",
+  1,
+  [
+   85,
+   208
+  ]
+ ],
+ [
+  "c4",
+  "Conmaicne Mara",
+  "Connacht",
+  "Mountain & bog",
+  2,
+  [
+   58,
+   250
+  ]
+ ],
+ [
+  "c5",
+  "Árainn / Dún Aonghasa",
+  "Connacht",
+  "Offshore islands",
+  1,
+  [
+   52,
+   292
+  ]
+ ],
+ [
+  "c6",
+  "Uí Maine",
+  "Connacht",
+  "Suck & Shannon plains",
+  3,
+  [
+   132,
+   280
+  ]
+ ],
+ [
+  "m1",
+  "Tara",
+  "Mide",
+  "Royal hill",
+  5,
+  [
+   298,
+   217
+  ]
+ ],
+ [
+  "m2",
+  "Brú na Bóinne",
+  "Mide",
+  "River and mounds",
+  2,
+  [
+   335,
+   185
+  ]
+ ],
+ [
+  "m3",
+  "Uisneach",
+  "Mide",
+  "Open upland",
+  3,
+  [
+   222,
+   245
+  ]
+ ],
+ [
+  "m4",
+  "Brega",
+  "Mide",
+  "Boyne plain and coast",
+  4,
+  [
+   301,
+   254
+  ]
+ ],
+ [
+  "m5",
+  "Cluain Mhic Nóis",
+  "Mide",
+  "Shannon floodplain",
+  3,
+  [
+   180,
+   281
+  ]
+ ],
+ [
+  "m6",
+  "Tailtiu",
+  "Mide",
+  "Agricultural plain",
+  3,
+  [
+   255,
+   188
+  ]
+ ],
+ [
+  "m7",
+  "Drumanagh",
+  "Mide",
+  "Promontory fort and anchorage",
+  3,
+  [
+   356,
+   243
+  ]
+ ],
+ [
+  "l1",
+  "Dubhlinn / Áth Cliath",
+  "Laigin",
+  "Liffey estuary",
+  5,
+  [
+   356,
+   278
+  ]
+ ],
+ [
+  "l2",
+  "Slíab Cualann",
+  "Laigin",
+  "Mountain forest",
+  2,
+  [
+   333,
+   319
+  ]
+ ],
+ [
+  "l3",
+  "Mag Lifi",
+  "Laigin",
+  "River plain",
+  4,
+  [
+   294,
+   293
+  ]
+ ],
+ [
+  "l4",
+  "Mag Mór / Ferns",
+  "Laigin",
+  "Slaney lowlands",
+  3,
+  [
+   300,
+   361
+  ]
+ ],
+ [
+  "l5",
+  "Dún Ailinne / Cell Dara",
+  "Laigin",
+  "Curragh grassland",
+  4,
+  [
+   268,
+   324
+  ]
+ ],
+ [
+  "l6",
+  "Osraige",
+  "Laigin",
+  "Nore & Barrow valleys",
+  3,
+  [
+   252,
+   367
+  ]
+ ],
+ [
+  "l7",
+  "Loch Garman",
+  "Laigin",
+  "Slaney estuary",
+  4,
+  [
+   318,
+   389
+  ]
+ ],
+ [
+  "l8",
+  "Bannow",
+  "Laigin",
+  "Sheltered coast",
+  2,
+  [
+   289,
+   414
+  ]
+ ],
+ [
+  "s1",
+  "Cashel",
+  "Mumu",
+  "Rocky hill & rich pasture",
+  4,
+  [
+   215,
+   354
+  ]
+ ],
+ [
+  "s2",
+  "Luimnech",
+  "Mumu",
+  "Shannon estuary",
+  3,
+  [
+   163,
+   348
+  ]
+ ],
+ [
+  "s3",
+  "Iarmumu",
+  "Mumu",
+  "Coastal mountains & lakes",
+  2,
+  [
+   77,
+   390
+  ]
+ ],
+ [
+  "s4",
+  "Corcu Loígde",
+  "Mumu",
+  "Coast and woodland",
+  2,
+  [
+   123,
+   431
+  ]
+ ],
+ [
+  "s5",
+  "Dún Garbhán",
+  "Mumu",
+  "Coast",
+  3,
+  [
+   220,
+   421
+  ]
+ ],
+ [
+  "s6",
+  "Dál Cais / Thomond",
+  "Mumu",
+  "Shannon narrows",
+  4,
+  [
+   143,
+   316
+  ]
+ ],
+ [
+  "s7",
+  "Port Láirge",
+  "Mumu",
+  "Suir estuary",
+  4,
+  [
+   255,
+   406
+  ]
+ ],
+ [
+  "s8",
+  "Corcaigh",
+  "Mumu",
+  "Lee estuary",
+  3,
+  [
+   175,
+   415
+  ]
+ ],
+ [
+  "s9",
+  "Déisi Muman",
+  "Mumu",
+  "River valleys",
+  3,
+  [
+   228,
+   386
+  ]
+ ]
+].map(([id,name,region,terrain,pop,xy])=>({id,name,region,terrain,pop,xy}));
 const holdingNames=["Law","Guild","Temple","Source"];
 const tabs=["Overview","Rules","Atlas","Domain desk","Characters","Chronicle"];
-const defaultState=()=>({schema:version,season:0,month:0,realm:{name:"Trial domain",blood:10,rp:5,gb:8,p:atlas.find(x=>x.id==="c2").pop,holdings:{Law:2,Guild:1,Temple:0,Source:1},loyalty:2,province:"c2",actions:0},characters:Array.from({length:3},(_,i)=>({name:"",species:"Human",culture:"Gaelic",class:"",level:1,background:"",lineage:"",faith:"",blood:0,corruption:0,notes:""})),logs:[]});
-function valid(s){return s&&(!s.domainWorld||DomainEngine.validate(s.domainWorld,atlas))&&s.schema===1&&Number.isInteger(s.season)&&s.season>=0&&Number.isInteger(s.month)&&s.month>=0&&s.month<3&&s.realm&&typeof s.realm.name==="string"&&atlas.some(p=>p.id===s.realm.province)&&["blood","rp","gb","p","loyalty","actions"].every(k=>Number.isInteger(s.realm[k])&&s.realm[k]>=0)&&s.realm.blood<=20&&s.realm.p<=10&&s.realm.loyalty<=4&&s.realm.actions<=1&&s.realm.rp<=3*s.realm.blood&&s.realm.holdings&&holdingNames.every(k=>Number.isInteger(s.realm.holdings[k])&&s.realm.holdings[k]>=0&&s.realm.holdings[k]<=(k==="Source"?10-s.realm.p:s.realm.p))&&Array.isArray(s.characters)&&s.characters.length===3&&s.characters.every(c=>c&&Number.isInteger(c.level)&&c.level>=1&&c.level<=20&&Number.isInteger(c.blood)&&c.blood>=0&&c.blood<=20&&["name","species","class","background","lineage","notes"].every(k=>typeof c[k]==="string")&&(c.culture===undefined||typeof c.culture==="string")&&(c.faith===undefined||typeof c.faith==="string")&&(c.corruption===undefined||Number.isInteger(c.corruption)&&c.corruption>=0&&c.corruption<=4))&&Array.isArray(s.logs)&&s.logs.every(l=>l&&typeof l.text==="string"&&typeof l.date==="string")}
+const defaultState=()=>({schema:version,atlasStart:true,season:0,month:0,realm:{name:"Trial domain",blood:10,rp:5,gb:8,p:atlas.find(x=>x.id==="c2").pop,holdings:{Law:2,Guild:1,Temple:0,Source:1},loyalty:2,province:"c2",actions:0},characters:Array.from({length:3},(_,i)=>({name:"",species:"Human",culture:"Gaelic",class:"",level:1,background:"",lineage:"",faith:"",blood:0,corruption:0,notes:""})),logs:[]});
+function valid(s){if(s?.domainWorld)AtlasWorld.migrate(s.domainWorld,atlas);return s&&(!s.domainWorld||DomainEngine.validate(s.domainWorld,atlas))&&s.schema===1&&Number.isInteger(s.season)&&s.season>=0&&Number.isInteger(s.month)&&s.month>=0&&s.month<3&&s.realm&&typeof s.realm.name==="string"&&atlas.some(p=>p.id===s.realm.province)&&["blood","rp","gb","p","loyalty","actions"].every(k=>Number.isInteger(s.realm[k])&&s.realm[k]>=0)&&s.realm.blood<=20&&s.realm.p<=10&&s.realm.loyalty<=4&&s.realm.actions<=1&&s.realm.rp<=3*s.realm.blood&&s.realm.holdings&&holdingNames.every(k=>Number.isInteger(s.realm.holdings[k])&&s.realm.holdings[k]>=0&&s.realm.holdings[k]<=(k==="Source"?10-s.realm.p:s.realm.p))&&Array.isArray(s.characters)&&s.characters.length===3&&s.characters.every(c=>c&&Number.isInteger(c.level)&&c.level>=1&&c.level<=20&&Number.isInteger(c.blood)&&c.blood>=0&&c.blood<=20&&["name","species","class","background","lineage","notes"].every(k=>typeof c[k]==="string")&&(c.culture===undefined||typeof c.culture==="string")&&(c.faith===undefined||typeof c.faith==="string")&&(c.corruption===undefined||Number.isInteger(c.corruption)&&c.corruption>=0&&c.corruption<=4))&&Array.isArray(s.logs)&&s.logs.every(l=>l&&typeof l.text==="string"&&typeof l.date==="string")}
 let state=defaultState(),storageError="";
 function loadState(){try{const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(valid(parsed))state=parsed;else storageError="Saved state did not match this edition. Export any old save before replacing it."}}catch(e){storageError="Browser storage is unavailable. Export your chronicle before closing."}}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){storageError="Browser storage is unavailable. Export your chronicle before closing."}}
@@ -782,11 +1168,11 @@ const iconPaths={
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[name]||"")+'</svg>'}
 function cardTitle(name,title){return '<div class="card-title"><span class="card-icon">'+icon(name)+'</span><h3>'+title+'</h3></div>'}
 let tab="Overview",selected="m1",filter="All";
-function render(){ $("nav").innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(tab===t?"active":"")+'" '+(tab===t?'aria-current="page"':"")+'>'+icon(t)+'<span>'+t+'</span></button>').join(""); $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();window.scrollTo(0,0)});const f={Overview:overview,Rules:rulePage,Atlas:atlasPage,"Domain desk":domainPage,Characters:charactersPage,Chronicle:chroniclePage};$("main").innerHTML=f[tab]()+(storageError?'<p class="notice">'+esc(storageError)+'</p>':'')+'<footer>'+knotMark+'<span>Rules v0.4.0 · Original mythic setting · Saves remain on this device</span></footer>';if(tab==="Atlas")bindAtlas();if(tab==="Domain desk")bindDomain();if(tab==="Characters")bindCharacters();if(tab==="Chronicle")bindChronicle();if(tab==="Overview")$("main").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;render()})}
-function overview(){return '<section class="hero"><div class="hero-copy"><div class="eyebrow">Mythic Éire</div><h2>The island before the crown</h2><p>Five rival regions, ancient sacred sites and a threat beyond the western horizon. Three heroes will decide what a united Éire means.</p><button class="button-icon" data-go="Atlas">Explore the atlas '+icon("arrow")+'</button></div><div class="hero-visual"><img src="assets/eire-stones.webp" width="1000" height="667" alt="Standing stones above misty Irish hills" onerror="this.remove()"><span class="hero-knot">'+knotMark+'</span></div></section><div class="stats overview-stats"><div class="stat"><b>5</b>Regional powers</div><div class="stat"><b>'+atlas.length+'</b>Territories</div><div class="stat"><b>3</b>Hero slots</div></div><div class="section-heading"><h3>Campaign workspace</h3></div><div class="layout overview-grid"><div class="card">'+cardTitle("Rules","Rules & atlas")+'<p>Review the fifth-edition adaptations and original atlas grounded in Irish myth and geography.</p><div class="actions"><button data-go="Rules">Read rules</button><button class="secondary" data-go="Atlas">Explore atlas</button></div></div><div class="card">'+cardTitle("Domain desk","Domain management")+'<p>Manage multiple realms, court actions, trade, military operations and realm rituals on one shared calendar.</p><div class="actions"><button data-go="Domain desk">Open domain desk</button></div></div><div class="card">'+cardTitle("Characters","Three heroes")+'<p>Reserve and develop the three character concepts before campaign casting and creation.</p><div class="actions"><button data-go="Characters">Character records</button></div></div><div class="card">'+cardTitle("Chronicle","Chronicle")+'<p>Record notes, rulings and events. Export or import your chronicle between devices.</p><div class="actions"><button data-go="Chronicle">Open chronicle</button></div></div></div>'}
+function render(){ $("nav").innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(tab===t?"active":"")+'" '+(tab===t?'aria-current="page"':"")+'>'+icon(t)+'<span>'+t+'</span></button>').join(""); $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();window.scrollTo(0,0)});const f={Overview:overview,Rules:rulePage,Atlas:atlasPage,"Domain desk":domainPage,Characters:charactersPage,Chronicle:chroniclePage};$("main").innerHTML=f[tab]()+(storageError?'<p class="notice">'+esc(storageError)+'</p>':'')+'<footer>'+knotMark+'<span>Rules v0.5.0 · Original mythic setting · Saves remain on this device</span></footer>';if(tab==="Atlas")bindAtlas();if(tab==="Domain desk")bindDomain();if(tab==="Characters")bindCharacters();if(tab==="Chronicle")bindChronicle();if(tab==="Overview")$("main").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;render()})}
+function overview(){return '<section class="hero"><div class="hero-copy"><div class="eyebrow">Mythic Éire</div><h2>The island before the crown</h2><p>Five rival regions, independent kingdoms, foreign ports, ancient sacred sites and a threat beyond the western horizon. Three heroes will decide what a united Éire means.</p><button class="button-icon" data-go="Atlas">Explore the atlas '+icon("arrow")+'</button></div><div class="hero-visual"><img src="assets/eire-stones.webp" width="1000" height="667" alt="Standing stones above misty Irish hills" onerror="this.remove()"><span class="hero-knot">'+knotMark+'</span></div></section><div class="stats overview-stats"><div class="stat"><b>5</b>Regions</div><div class="stat"><b>'+atlas.length+'</b>Territories</div><div class="stat"><b>3</b>Hero slots</div></div><div class="section-heading"><h3>Campaign workspace</h3></div><div class="layout overview-grid"><div class="card">'+cardTitle("Rules","Rules & atlas")+'<p>Review the fifth-edition adaptations and original atlas grounded in Irish myth and geography.</p><div class="actions"><button data-go="Rules">Read rules</button><button class="secondary" data-go="Atlas">Explore atlas</button></div></div><div class="card">'+cardTitle("Domain desk","Domain management")+'<p>Manage multiple realms, court actions, trade, military operations and realm rituals on one shared calendar.</p><div class="actions"><button data-go="Domain desk">Open domain desk</button></div></div><div class="card">'+cardTitle("Characters","Three heroes")+'<p>Reserve and develop the three character concepts before campaign casting and creation.</p><div class="actions"><button data-go="Characters">Character records</button></div></div><div class="card">'+cardTitle("Chronicle","Chronicle")+'<p>Record notes, rulings and events. Export or import your chronicle between devices.</p><div class="actions"><button data-go="Chronicle">Open chronicle</button></div></div></div>'}
 function rulePage(){return '<h2>Rules compendium</h2><p class="sub">Campaign rules for characters, the world and realm management. Core 2024 rules apply unless an Éire rule specifies an exception.</p>'+rules.map(r=>detail(...r)).join("")}
-function atlasPage(){const p=atlas.find(x=>x.id===selected);return '<h2>Atlas of Éire</h2><p class="sub">Original schematic of mythic regions; boundaries and province statistics belong to the campaign setting, not real historical borders.</p><div class="layout atlas-layout"><div class="card map-card"><canvas id="atlasMap" width="440" height="490" role="img" aria-label="Schematic island map of five regions. All territories can also be selected from the accessible list."></canvas><div class="map-caption"><div>'+Object.entries(regions).map(([n,v])=>'<span class="tag" style="background:'+v.color+'">'+n+'</span>').join("")+'</div><p><small>Select a marker or territory. Geography and routes are schematic.</small></p></div></div><div class="card"><div class="tag">'+esc(p.region)+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(regions[p.region].idea)+'</p><div class="stats"><div class="stat"><b>'+p.pop+'</b>Province rank</div><div class="stat"><b>'+(10-p.pop)+'</b>Source capacity</div></div><p><b>Terrain:</b> '+esc(p.terrain)+'</p><p><b>Political power:</b> '+esc(p.ruler)+'</p><p><b>Local tension:</b> '+esc(p.hook)+'</p><label>Filter region<select id="filter">'+["All",...Object.keys(regions)].map(x=>'<option '+(filter===x?"selected":"")+'>'+x+'</option>').join("")+'</select></label><div class="province-list">'+atlas.filter(x=>filter==="All"||x.region===filter).map(x=>'<button class="province '+(selected===x.id?"selected":"")+'" data-province="'+x.id+'">'+esc(x.name)+'<small>'+x.region+'</small></button>').join("")+'</div></div></div><div class="section-heading"><h3>The five regional powers</h3></div><div class="regiongrid">'+Object.entries(regions).map(([n,v])=>'<div class="card"><h3>'+n+'</h3><p>'+esc(v.idea)+'</p></div>').join("")+'</div><div class="section-heading"><h3>Beyond Éire &amp; contact routes</h3></div>'+detail("Overseas powers and historic contact points",worldAtlasRules(),true)+'\n'}
-function bindAtlas(){const cv=$("atlasMap"),ctx=cv.getContext("2d"),logicalW=440,logicalH=490,scale=Math.min(3,Math.max(1,window.devicePixelRatio||1));cv.width=logicalW*scale;cv.height=logicalH*scale;ctx.scale(scale,scale);const polygon=(points,color)=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#788c7c";ctx.lineWidth=1.15;ctx.stroke()};polygon([[72,110],[117,75],[177,88],[196,34],[249,39],[269,63],[319,53],[341,87],[316,144],[260,172],[186,156],[135,138]],regions.Ulaid.color);polygon([[72,110],[135,138],[186,156],[208,245],[179,298],[122,306],[74,325],[41,304],[63,278],[36,251],[51,233],[39,197],[58,169],[49,147]],regions.Connacht.color);polygon([[186,156],[260,172],[316,144],[361,159],[366,245],[361,275],[282,284],[242,298],[179,298],[208,245]],regions.Mide.color);polygon([[361,275],[375,315],[355,347],[322,390],[290,431],[252,438],[243,377],[244,338],[242,298],[282,284]],regions.Laigin.color);polygon([[74,325],[122,306],[179,298],[242,298],[244,338],[243,377],[252,438],[188,449],[145,455],[108,451],[82,439],[47,449],[59,425],[27,415],[52,398],[27,382],[58,371],[34,352]],regions.Mumu.color);ctx.fillStyle="#486957";ctx.font="italic 12px Georgia";ctx.fillText("Atlantic",15,35);ctx.fillText("Irish Sea",354,125);ctx.fillText("N",410,30);ctx.beginPath();ctx.moveTo(413,38);ctx.lineTo(413,66);ctx.stroke();atlas.forEach(p=>{const[x,y]=p.xy;ctx.beginPath();ctx.arc(x,y,p.id===selected?9:5.5,0,Math.PI*2);ctx.fillStyle=p.id===selected?"#a5781d":"#2d4a3e";ctx.fill();ctx.strokeStyle="#fffdf6";ctx.lineWidth=2;ctx.stroke();if(p.id===selected){ctx.font="bold 12px system-ui";const labelW=ctx.measureText(p.name).width+14,lx=Math.max(4,Math.min(x+10,logicalW-labelW-4)),ly=y-28;ctx.fillStyle="#fdfbf7";ctx.beginPath();ctx.roundRect(lx,ly,labelW,22,5);ctx.fill();ctx.strokeStyle="#a8b4a3";ctx.lineWidth=1;ctx.stroke();ctx.fillStyle="#20392f";ctx.fillText(p.name,lx+7,ly+15)}});cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*logicalW/r.width,y=(e.clientY-r.top)*logicalH/r.height;const p=atlas.map(p=>[p,Math.hypot(x-p.xy[0],y-p.xy[1])]).sort((a,b)=>a[1]-b[1])[0];if(p[1]<22){selected=p[0].id;filter=p[0].region;render()}};$("filter").onchange=e=>{filter=e.target.value;render()};document.querySelectorAll("[data-province]").forEach(b=>b.onclick=()=>{selected=b.dataset.province;render()})}
+function legacyAtlasPage(){const p=atlas.find(x=>x.id===selected);return '<h2>Atlas of Éire</h2><p class="sub">Original schematic of mythic regions; boundaries and province statistics belong to the campaign setting, not real historical borders.</p><div class="layout atlas-layout"><div class="card map-card"><canvas id="atlasMap" width="440" height="490" role="img" aria-label="Schematic island map of five regions. All territories can also be selected from the accessible list."></canvas><div class="map-caption"><div>'+Object.entries(regions).map(([n,v])=>'<span class="tag" style="background:'+v.color+'">'+n+'</span>').join("")+'</div><p><small>Select a marker or territory. Geography and routes are schematic.</small></p></div></div><div class="card"><div class="tag">'+esc(p.region)+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(regions[p.region].idea)+'</p><div class="stats"><div class="stat"><b>'+p.pop+'</b>Province rank</div><div class="stat"><b>'+(10-p.pop)+'</b>Source capacity</div></div><p><b>Terrain:</b> '+esc(p.terrain)+'</p><p><b>Political power:</b> '+esc(p.ruler)+'</p><p><b>Local tension:</b> '+esc(p.hook)+'</p><label>Filter region<select id="filter">'+["All",...Object.keys(regions)].map(x=>'<option '+(filter===x?"selected":"")+'>'+x+'</option>').join("")+'</select></label><div class="province-list">'+atlas.filter(x=>filter==="All"||x.region===filter).map(x=>'<button class="province '+(selected===x.id?"selected":"")+'" data-province="'+x.id+'">'+esc(x.name)+'<small>'+x.region+'</small></button>').join("")+'</div></div></div><div class="section-heading"><h3>The five regional powers</h3></div><div class="regiongrid">'+Object.entries(regions).map(([n,v])=>'<div class="card"><h3>'+n+'</h3><p>'+esc(v.idea)+'</p></div>').join("")+'</div><div class="section-heading"><h3>Beyond Éire &amp; contact routes</h3></div>'+detail("Overseas powers and historic contact points",worldAtlasRules(),true)+'\n'}
+function bindAtlas(){const cv=$("atlasMap");if(!cv){bindAtlasExtra();return}const ctx=cv.getContext("2d"),logicalW=440,logicalH=490,scale=Math.min(3,Math.max(1,window.devicePixelRatio||1));cv.width=logicalW*scale;cv.height=logicalH*scale;ctx.scale(scale,scale);const polygon=(points,color)=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#788c7c";ctx.lineWidth=1.15;ctx.stroke()};polygon([[72,110],[117,75],[177,88],[196,34],[249,39],[269,63],[319,53],[341,87],[316,144],[260,172],[186,156],[135,138]],regions.Ulaid.color);polygon([[72,110],[135,138],[186,156],[208,245],[179,298],[122,306],[74,325],[41,304],[63,278],[36,251],[51,233],[39,197],[58,169],[49,147]],regions.Connacht.color);polygon([[186,156],[260,172],[316,144],[361,159],[366,245],[361,275],[282,284],[242,298],[179,298],[208,245]],regions.Mide.color);polygon([[361,275],[375,315],[355,347],[322,390],[290,431],[252,438],[243,377],[244,338],[242,298],[282,284]],regions.Laigin.color);polygon([[74,325],[122,306],[179,298],[242,298],[244,338],[243,377],[252,438],[188,449],[145,455],[108,451],[82,439],[47,449],[59,425],[27,415],[52,398],[27,382],[58,371],[34,352]],regions.Mumu.color);ctx.fillStyle="#486957";ctx.font="italic 12px Georgia";ctx.fillText("Atlantic",15,35);ctx.fillText("Irish Sea",354,125);ctx.fillText("N",410,30);ctx.beginPath();ctx.moveTo(413,38);ctx.lineTo(413,66);ctx.stroke();drawAtlasConnections(ctx);atlas.forEach(p=>{const[x,y]=p.xy;ctx.beginPath();ctx.arc(x,y,p.id===selected?9:5.5,0,Math.PI*2);ctx.fillStyle=p.id===selected?"#a5781d":atlasMarkerColor(p);ctx.fill();ctx.strokeStyle="#fffdf6";ctx.lineWidth=2;ctx.stroke();if(p.id===selected){ctx.font="bold 12px system-ui";const labelW=ctx.measureText(p.name).width+14,lx=Math.max(4,Math.min(x+10,logicalW-labelW-4)),ly=y-28;ctx.fillStyle="#fdfbf7";ctx.beginPath();ctx.roundRect(lx,ly,labelW,22,5);ctx.fill();ctx.strokeStyle="#a8b4a3";ctx.lineWidth=1;ctx.stroke();ctx.fillStyle="#20392f";ctx.fillText(p.name,lx+7,ly+15)}});cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*logicalW/r.width,y=(e.clientY-r.top)*logicalH/r.height;const p=atlas.map(p=>[p,Math.hypot(x-p.xy[0],y-p.xy[1])]).sort((a,b)=>a[1]-b[1])[0];if(p[1]<22){selected=p[0].id;filter=p[0].region;render()}};$("filter").onchange=e=>{filter=e.target.value;render()};document.querySelectorAll("[data-province]").forEach(b=>b.onclick=()=>{selected=b.dataset.province;render()});bindAtlasExtra()}
 const seasonNames=["Imbolc","Bealtaine","Lúnasa","Samhain"];
 const monthNames=[["Feabhra","Márta","Aibreán"],["Bealtaine","Meitheamh","Iúil"],["Lúnasa","Meán Fómhair","Deireadh Fómhair"],["Samhain","Nollaig","Eanáir"]];
 const dateLabel=()=> "Year "+(Math.floor(state.season/4)+1)+" · "+seasonNames[state.season%4]+" · "+monthNames[state.season%4][state.month];
@@ -796,4 +1182,4 @@ function charactersPage(){return '<h2>Three character records</h2><p class="sub"
 function bindCharacters(){document.querySelectorAll("[data-character]").forEach(f=>{const read=()=>{const c=Object.fromEntries(new FormData(f));c.level=Number(c.level);c.blood=Number(c.blood);c.corruption=Number(c.corruption);return c};f.onchange=()=>{const c=read();f.querySelector(".form-error").textContent=characterEligibility(c);f.querySelector(".heritage-preview").innerHTML=heritageSummary(c.species,c.culture)};f.onsubmit=e=>{e.preventDefault();const c=read(),err=characterEligibility(c);if(err||!peoples.some(p=>p[0]===c.species)||!cultures.some(x=>x.id===c.culture)){f.querySelector(".form-error").textContent=err||"Choose a race and cultural upbringing.";return}state.characters[Number(f.dataset.character)]=c;save();render()}})}
 function chroniclePage(){return '<h2>Campaign chronicle</h2><p class="notice">Local records are stored in this browser, not transmitted to GitHub. A public GitHub Pages website cannot securely hide bundled DM-only content; keep sensitive campaign notes in your local exported save until private access is designed.</p><div class="layout"><div class="card"><h3>Record a note</h3><form id="note"><label>Session, event, ruling or NPC note<textarea id="notetext" required></textarea></label><button type="submit">Add note</button></form></div><div class="card"><h3>Back up or transfer</h3><p>Export JSON before switching devices or clearing browser storage. Import replaces the current local chronicle.</p><button id="export">Export JSON</button><label>Import saved chronicle<input id="import" type="file" accept="application/json,.json"></label></div></div><div class="section-heading"><h3>Entries ('+state.logs.length+')</h3></div>'+ (state.logs.length?state.logs.map(x=>'<div class="log"><small>'+esc(new Date(x.date).toLocaleString())+'</small><div>'+esc(x.text)+'</div></div>').join(""):'<p class="muted">No entries yet.</p>')}
 function bindChronicle(){$("note").onsubmit=e=>{e.preventDefault();const v=$("notetext").value.trim();if(v){log(v);render()}};$("export").onclick=download;$("import").onchange=e=>{if(e.target.files[0]&&confirm("Replace the current local chronicle? Export it first if needed."))importSave(e.target.files[0])}}
-</script><script src="domain-engine.js"></script><script src="domain-npc.js"></script><script src="domain-ui.js"></script><script>loadState();render();</script></body></html>
+</script><script src="domain-engine.js"></script><script src="domain-npc.js"></script><script src="atlas-world.js"></script><script src="domain-ui.js"></script><script src="atlas-ui.js"></script><script>loadState();render();</script></body></html>
