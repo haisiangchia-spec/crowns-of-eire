@@ -22,7 +22,7 @@ const hound={name:"Hollow hound",stats:"Medium beast (Otherworld-touched); AC 13
 const recordCombat=["Record actual HP, expended spell slots, ammunition and conditions in the Character registry. If a captive is taken, record custody and agreed terms; do not invent casualties."];
 const section=(id,title,level,summary,chapters)=>({id,title,level,awardLevel:level+1,summary,chapters});
 const chapter=(id,title,summary,scenes)=>({id,title,summary,scenes});
-return {id:"crowns-of-eire",title:"Crowns of Éire — The Twilight of the Gods",partial:true,summary:"Book I begins with a shared blooded oath and the disputed succession of Mide. The Crown, Voice and Sacred Flame must preserve their household while learning to exercise real political authority.",books:[{id:"book-1",title:"I · The Crown of Tara",summary:"Establish a legitimate crown, secure the realm's households, settle its eastern border and confront the obligations of the sacred kingship.",sections:[
+const manuscript={id:"crowns-of-eire",flowVersion:1,title:"Crowns of Éire — The Twilight of the Gods",partial:true,summary:"Book I begins with a shared blooded oath and the disputed succession of Mide. The Crown, Voice and Sacred Flame must preserve their household while learning to exercise real political authority.",books:[{id:"book-1",title:"I · The Crown of Tara",summary:"Establish a legitimate crown, secure the realm's households, settle its eastern border and confront the obligations of the sacred kingship.",sections:[
 section("inheritance","1 · The Inheritance",1,"The three successors assume their roles amid contested succession and pressure on the five roads. Their first year begins with a threat to the legitimacy of Mide.",[
 chapter("b1c1","The empty seat","Spring. The assembly receives the three blooded foster-siblings, tests their claim and demands protection for witnesses.",[
 scene("s101","The oath of the three","m1-1",["Máel Sechnaill of the Five Roads","Róis of Tailtiu","Brehon Fintan"],"At dawn a low mist hangs over Temair. Three seats stand within the enclosure, each with a different token: a shield, a tally rod and a hazel branch. Beyond the gate, the assembly murmurs. Máel Sechnaill rises slowly. ‘You have inherited obligations, not obedience.’","The Crown speaks for the household; the Voice controls the market charters; the Sacred Flame holds responsibility for the sacred sources. The assembly will hear their proposed compact.","Before play confirm all three are blooded level 1 PCs. Establish whether they directly substitute the existing officeholders or are successors; preserve their holdings and title obligations. Máel may be their predecessor or elder mentor depending on the approved identity. Róis wants the family protected; Fintan insists assembly rights remain intact. Ask each PC privately what they expect from the others.",[["Máel Sechnaill","A crown is only as strong as the promises made beneath it."],["Brehon Fintan","Will the three of you answer to the law you enforce?"]],[
@@ -187,4 +187,70 @@ o("The assembly renews limited authority; competing claims and agreements remain
 o("The assembly withholds a broad mandate. The household retains its positions but must earn further recognition through action.",[flag("book1Mandate","contested"),fac(moot,-1,1)])])
 ])])
 ]}]};
+// A scene opens once, then moves through ordered, independently resolved progressions.
+const beats={
+s101:["The assembly's challenge","Fintan lays the three tokens side by side. The murmuring dies away as the freeholders wait to hear what the new household will promise.","Present the shared compact"],
+s102:["Reconstruct the departure","The attendant leads you to the eastern gate. The watchman points toward a pair of ruts in the dirt; the bell rope is still swinging.","Investigate the room and route"],
+s103:["The escorts bar the road","One escort steps into the road while another reaches for the cart. The witness calls out again. The runner looks toward the gap in the trees.","Secure the witness and evidence"],
+s104:["The deed's future","Róis unfolds the document and places it between you. The room falls quiet as she waits for your decision."],
+s105:["Hear the rival's terms","Suibne stops just short of the assembly's boundary and asks whether he may speak without fear of arrest.","Negotiate arbitration"],
+s106:["The harvest hearing","The witnesses step forward in turn. The assembly waits for the new household to state the law under which it claims authority.","Establish the precedent"],
+s107:["Settle the obligation","The old account is laid beside the empty payment bowl. Its keeper asks for a settlement before the witnesses disperse."],
+s108:["Compare the tallies","The clerks bring two rods to the table. Their marks agree until the last cut, where the discrepancy begins.","Investigate the duplicate accounts"],
+s109:["Defend the yard","The intruders spread out as the clerk backs toward the rear opening. One reaches for the ledger while the others block the yard.","Protect the clerk and accounts"],
+s110:["Agree the relief effort","The two keepers set their dwindling provisions beside each other. The petitioners wait for a plan that will feed them through the season.","Negotiate a joint relief plan"],
+s111:["Answer the invitation","Ailenn extends the silver bough without stepping nearer. The stranger waits, leaving the choice with you."],
+s112:["Set the household's terms","The three offices' charters lie open on the table. Each attendant waits to see which obligations will be made public.","Identify and address the court's concern"],
+s113:["Establish the toll claim","The carrier puts the tally beside the broken staff. The witnesses look from one charter to the other.","Investigate the disputed levy"],
+s114:["Protect the source","The merchant holds the account closed. She asks which names will be read aloud if she entrusts the document to you."],
+s115:["The crossing narrows","The wardens level their spears across the bridge. The wagon creaks as the driver tries to move it without provoking either bank.","Rescue the wagon and settle passage"],
+s116:["Decide the mandate","The captains fall silent as the clerk prepares to record the household's orders. The map is still spread across the council table."],
+s117:["Answer the offer of kinship","Suibne raises the cup between you. No treaty is held out beside it; the answer is personal."],
+s118:["Set the road covenant","The witnesses gather at the ford. The draft covenant lies open, its last lines still unwritten.","Negotiate the covenant"],
+s119:["Hear the sanctuary's terms","The keepers set their charter before the household. The flame above the hearth burns steadily while they wait.","Interpret and agree sacred hospitality"],
+s120:["Answer the old acquaintance","The knot and message lie together. The messenger waits for a reply, but does not ask what you intend to write."],
+s121:["The guardian holds its ground","The hound rises as you approach, its head following the nearest figure. Pale blossoms appear between its paws.","Resolve the guardian encounter"],
+s122:["Decide the right of hearing","Fintan rests his hand on the sealed packet. He asks whether a petitioner may speak against the household without losing its protection."],
+s123:["Renew the household's vows","The cups are filled and the household gathers. The empty places at the board invite a moment of remembrance before anyone speaks."],
+s124:["Ask for the mandate","The assembly quiets as the household draws near the stone. The witnesses want to hear what rule the three will carry into the coming years.","Present the household's record"]
+};
+const choices={
+s104:["Disclose the claim for lawful examination","Submit it to independent arbitration","Withhold the deed"],
+s107:["Acknowledge and repay the debt","Agree a private extension","Repudiate the debt"],
+s111:["Accept on agreed terms","Leave the invitation open","Decline"],
+s114:["Protect the source and submit redacted proof","Submit the full evidence","Decline the offer"],
+s116:["Authorise limited protective mobilisation","Send a mediation commission","Authorise escalation"],
+s117:["Recognise the personal kinship","Agree safe conduct alone","Refuse the compact"],
+s120:["Answer openly with limits","Keep correspondence private","Refuse further contact"],
+s122:["Accept independent review","Allow limited review","Reserve judgment to the household"],
+s123:["Renew shared obligations","Celebrate without resolving differences","Allow the disagreement to become public"]
+};
+const combatLabels={
+s103:["Victorious / negotiated — witness and evidence secured","Partial victory — witness secured, evidence lost","Objective failed — escorts escape with witness"],
+s109:["Victorious — clerk and evidence secured; attacker detained","Partial victory — clerk saved, records damaged","Objective failed — clerk or records lost"],
+s115:["Victorious / negotiated — wagon rescued and passage reopened","Partial victory — wagon rescued, dispute unresolved","Objective failed — crossing closed"],
+s121:["Peaceful resolution / victory — guardian spared; passage secured","Partial victory — guardian overcome; threshold closed","Objective failed — threshold remains unsafe"]
+};
+for(const b of manuscript.books)for(const se of b.sections)for(const ch of se.chapters)for(const s of ch.scenes){
+ const [title,readAloud,action]=beats[s.id];s.progression={title,readAloud,action:action||"Choose a course of action"};
+ if(choices[s.id])s.outcomes.forEach((o,i)=>{o.responseLabel=choices[s.id][i]});
+ if(combatLabels[s.id]){
+  s.outcomes.forEach((o,i)=>{o.responseLabel=combatLabels[s.id][i]});
+  const fail=s.outcomes[2],weak=s.outcomes[1],strong=s.outcomes[0];
+  s.outcomes.push({...fail,id:"fled",label:"Withdrew / fled",responseLabel:"Withdrew or fled before securing objective",player:"The party withdraws from the encounter before securing its objective.",gm:fail.gm+" Record the party's actual retreat and any losses.",manual:[...fail.manual,"Record where the party retreats and whether anyone was left behind."]});
+  s.outcomes.push({...fail,id:"defeated",label:"Defeated",responseLabel:"Defeated by the opposition",player:"The party is overcome and the encounter objective remains unfulfilled.",gm:fail.gm+" Determine surrender, capture or casualties from actual play.",manual:[...fail.manual,"Record actual character conditions, custody and recovery; do not assume deaths."]});
+  // Killing enemies is not inherently equivalent to accomplishing the objective.
+  let lethal=s.id==="s121"?weak: s.id==="s109"?{...strong,effects:strong.effects.map(e=>e.type==="flag"&&e.flag==="networkLead"?flag("networkLead",false):e)}:s.id==="s115"?weak:strong;
+  s.outcomes.push({...lethal,id:"lethal",label:"Victorious – all enemies slain",responseLabel:"Victorious – all enemies slain (primary objective secured)",player:s.id==="s121"?"The guardian is slain and the forecourt secured, but the threshold remains closed.":s.id==="s109"?"The clerk and records are saved, but no attacker survives to answer questions.":s.id==="s115"?"The wagon is saved and the wardens are slain; the toll dispute remains unresolved.":"The witness and evidence are secured; none of the escorts survive.",gm:"Use only if every enemy is slain and the stated objective is secured. "+lethal.gm,manual:[...lethal.manual,"Record actual casualties, the disposal of bodies, and any political or religious repercussions."]});
+ }
+}
+// A worked multi-progression scene: the original compact resolution is followed by a distinct public petition.
+const first=manuscript.books[0].sections[0].chapters[0].scenes[0];
+first.outcomes.push({id:"adjourn",label:"Request adjournment",responseLabel:"Request adjournment without presenting the compact",when:"any",player:"The household requests time to revise the compact before presenting it to the assembly.",gm:"No Persuasion check is needed to adjourn. The wider recognition remains unsettled.",effects:[flag("compact",false)],manual:[]});
+first.followups=[{id:"s101-p2",title:"The moot's request",site:first.site,npcs:[],readAloud:"A representative of the Tailtiu Free Moot raises a hand. ‘Fine words, but will our rivals be allowed through the gates when the fair opens?’",description:"The petition asks for a public commitment concerning fair access, independent of whether the wider compact was recognised.",gm:"The moot wants predictable access, not control over the crown. If the oath was rejected, this narrower promise can still be made. A refusal is a political choice rather than a failed check.",dialogue:[{speaker:"Moot representative",text:"Will you protect the fair even when those who oppose you come to trade?"}],cards:[],challenge:choice("Decide what guarantee the household gives the moot."),progression:{title:"The fair's guarantee",readAloud:"The representative waits for a direct answer from the three officeholders.",action:"Decide the fair's protection"},outcomes:[
+{id:"open",label:"Guarantee an open fair",responseLabel:"Guarantee an open fair",when:"any",player:"The household promises that rival families and visiting traders may attend under the same lawful protections.",gm:"Record the guarantee even if the wider compact was rejected.",effects:[flag("fairGuarantee","open")],manual:[]},
+{id:"conditional",label:"Promise conditional access",responseLabel:"Promise conditional access",when:"any",player:"The household promises access subject to a future review of the fair's rules.",gm:"The moot reserves its judgement.",effects:[flag("fairGuarantee","conditional")],manual:[]},
+{id:"refuse",label:"Reserve the right to exclude",responseLabel:"Reserve the right to exclude",when:"any",player:"The household reserves the right to exclude rival groups from the fair.",gm:"The moot will remember that the guarantee was refused.",effects:[flag("fairGuarantee","refused"),fac(moot,-1,1)],manual:[]}
+]}];
+return manuscript;
 })();
