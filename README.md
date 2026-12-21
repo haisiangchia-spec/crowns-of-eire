@@ -39,3 +39,15 @@ The calendar now spans ten campaign years (Books I–II: six years; Book III: fo
 Nine new optional personal saga undertakings extend the three office-specific chains. Separate consent from nine western/northern courts creates compact records, not ownership, treaties or vassalage. Actual NPC mortality, succession, intelligence, relationships and political crises remain authoritative. The next book begins after the common assembly, not with automatic High Kingship.
 
 The existing calendar and prior manuscript are preserved when appending the new book to a saved campaign. The GM should still export a backup before upgrading. Run `node book-three-test.cjs` and `node book-three-saga-test.cjs` to exercise the complete calendar, saved-book transition and optional saga chains.
+
+## v0.26.0 — Book IV: The Broken Crown and the Southern Sea
+
+Book IV adds five game years (years 11–15), eight chapters, levels 13–17, 12 development seasons and 52 discretionary months per office. Across the four books there are 180 calendar months, 148 discretionary months per office, 32 chapters, 36 ordered optional personal saga stages and 172 compulsory beats on the full-objective path (retreat can skip later dungeon chambers).
+
+The southern courts of Osraige, Cashel, Dál Cais, Déisi, Iarmumu, Corcu Loígde, Luimnech, Port Láirge and Corcaigh vote independently. A consultation pledge does not transfer ownership, require conversion, create ships, or ratify High Kingship. Earlier recorded outcomes affect the new scenes; actual living rulers and their holdings, current readiness, relationships and intelligence remain authoritative. Failed inquiries can establish normal succession, charter, bloodtheft, assassination or rebellion crises without inventing perpetrators or deaths.
+
+Two four-move operations share the existing war engine, plus eight individually authored contacts and office-specific optional interventions. The southern protection assessments now require forces actually staged in the theatre and lawful coverage of protected objectives. Two linked adventures, the Yew Vault and Red Vein, use the existing dungeon recovery engine, four maps, individual guardian profiles, actual resource records, and peaceful or opposed resolution. Their settlement awards only actually recovered evidence, not automatic loot, blood or holding transfers. Five-grade dungeon outcomes flow correctly into later encounters.
+
+Unshared saga branches may inform GM adjudication but do not disclose private details in public scene text. NPCs are no longer protected from automated mortality merely by an appearance in a distant future scene; currently revealed compulsory encounters can receive the existing mortality review. Book III saves append Book IV without replacing their customised manuscript or history.
+
+Run `node book-four-test.cjs` for the full calendar and migration, `EIRE_FAIL=1 node book-four-test.cjs` for major-failure/withdrawal outcomes, and `node book-four-saga-test.cjs` for all 36 saga stages. These deterministic regressions do not replace GM decisions or an actual tabletop encounter. Book V remains unpublished.

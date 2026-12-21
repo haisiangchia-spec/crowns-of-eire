@@ -3,10 +3,23 @@ const CampaignCalendar=(()=>{
 const plan=[
  ["b1c1",0],["b1c2",2],["b1c3",3],["b1c4",4],["b1c5",5],["b1c6",6],["b1c7",8],["b1c8",11],
  ["b2c1",12],["b2c2",13],["b2c3",14],["b2c4",15],["b2c5",17],["b2c6",18],["b2c7",22],["b2c8",23],
- ["b3c1",24],["b3c2",26],["b3c3",28],["b3c4",30],["b3c5",32],["b3c6",34],["b3c7",37],["b3c8",39]
+ ["b3c1",24],["b3c2",26],["b3c3",28],["b3c4",30],["b3c5",32],["b3c6",34],["b3c7",37],["b3c8",39],
+ ["b4c1",40],["b4c2",43],["b4c3",46],["b4c4",48],["b4c5",51],["b4c6",54],["b4c7",57],["b4c8",59]
 ];
 const offsets=Object.fromEntries(plan);
 const development={
+ 41:["The Nore charter","The border kingdom demands proof of lawful dealings.","Develop routes, local holdings and court intelligence; seek independent consent."],
+ 42:["The southern warrants","Prepare for competing claims of ritual and dynastic precedence.","Review heirs, succession disputes, domain RS and actual political agreements."],
+ 44:["The southern host","Prepare the land-watch operation, rather than promising troops that do not exist.","Deploy three supplied formations, fund depots and negotiate actual access."],
+ 45:["Roads and depots","The southern roads require real supply and court permission.","Stage the host near the Nore, build supply and obtain named allied pledges."],
+ 47:["Reckoning and recovery","Repair the host and settle claims from the land watch.","Pay and replenish units, replenish court officers and pursue claims or relief."],
+ 49:["The wards of the wells","The site evidence raises concerns about illicit magic and bloodline predation.","Research actual protective rituals, investigate real crises and build Source capacity."],
+ 50:["The road to the ports","The southern ports require transparent commercial practice.","Audit trade and coastal networks, develop harbours and pursue lawful charter recovery."],
+ 52:["Hulls and captains","A maritime pact needs existing vessels and willing crews.","Muster two fleets, fund harbours, arrange actual passage and seek allied pledges."],
+ 53:["Before the convoy","Prepare the actual southern sea lanes.","Stage supplied ships at lawful southern harbours and develop coastal trade routes."],
+ 55:["Repair the southern fleet","The convoy result leaves real losses, commitments and claims.","Repair ships, replenish resources, settle grievances and review agreements."],
+ 56:["The warning in the metal","Prepare a lawful expedition and address outstanding coercion or realm-magic threats.","Train companions, research wards and pursue active intelligence or counterintelligence."],
+ 58:["Before the last mandate","The living courts must decide what they can actually support.","Audit distinct pledges, readiness, sacred networks and actual succession or political disputes."],
  25:["Shannon charters","Prepare reciprocal passage without claiming Uí Maine’s holdings.","Build roads and trade routes; gather intelligence and train court officers."],
  27:["Protect the heirs","The western inquiry tests the security of every household.","Address succession crises, counterintelligence and voluntary kinship arrangements."],
  29:["The wounded land","The sacred sites demand patient recovery and consultation.","Research lawful rituals; develop sources and train the Flame’s companions."],
@@ -25,7 +38,7 @@ const development={
  21:["The sea-road muster","The sailing months offer time to negotiate and provision before the harvest conference at Ferns.","Ensure two ready coastal formations, coastal trade, troops, forts, funds and willing allies."]
 };
 // Late hearings are deliberately separated from the urgent first-month operation. No extra adventure charge.
-const late=new Set(["s105","s106","s112","s115","s118","s123","s124","s212","s218","s224","s306","s312","s317","s321","s324"]);
+const late=new Set(["s105","s106","s112","s115","s118","s123","s124","s212","s218","s224","s306","s312","s317","s321","s324","s406","s408","s412","s415","s417","s418","s424"]);
 const supported=c=>c?.manuscript?.id==="crowns-of-eire", enabled=c=>supported(c)&&c.calendarV2===true;
 function sceneMonth(s){return late.has(s?.parentId||s?.id)?2:0}
 function chapterOffset(id){return offsets[id]}
