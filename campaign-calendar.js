@@ -1,0 +1,31 @@
+/* Authored chapter calendar. Offsets are seasons, relative to the first chapter. */
+const CampaignCalendar=(()=>{
+const plan=[
+ ["b1c1",0],["b1c2",2],["b1c3",3],["b1c4",4],["b1c5",5],["b1c6",6],["b1c7",8],["b1c8",11],
+ ["b2c1",12],["b2c2",13],["b2c3",14],["b2c4",15],["b2c5",17],["b2c6",18],["b2c7",22],["b2c8",23]
+];
+const offsets=Object.fromEntries(plan);
+const development={
+ 1:["The household takes root","The new compact must become a working government. Appoint officers, secure Tara, earn the confidence of the free moot and prepare for the harvest recognition.","Fortify Tara, build local readiness, improve loyalty and seek witnesses."],
+ 7:["Peace on the Five Roads","The roads carry the consequences of the border settlement. Whether peace is secure or fragile, households need relief and the companies need supply.","Repair losses, build a supply depot, keep trade open and prepare sacred works."],
+ 9:["The hearths of Mide","The college's decision and the expedition have changed the court's obligations. The spring assemblies call for lasting stewardship.","Expand Sources, endow a grove, research a realm ritual and settle personal commitments. Use voluntary treasury transfers to fund the Sacred Flame if required."],
+ 10:["Before the crown","The harvest gathers more than tribute: it gathers witnesses to the household's rule. The winter assembly will judge the record of the three offices.","Maintain field forces, forts, supply, trade routes and sacred readiness before Lia Fáil."],
+ 16:["Across the Liffey","The eastern agreements now need practical guarantees. Delegations from Laigin ask what Mide can actually protect.","Open coastal trade, extend sources, secure cross-border access and build a ley line."],
+ 19:["Keeping the pledge","A hard winter tests what the Laigin negotiations achieved. Different faiths and households seek the protection promised in the valley.","Honour accords, check religious factions, field forces and supply lines."],
+ 20:["The estuary commission","The next phase concerns ports, fisheries and the Slaney. Messengers travel to separate courts rather than treating them as one realm.","Fund a harbour, raise fleets or secure named allied fleet pledges, improve coastal trade and court capacity."],
+ 21:["The sea-road muster","The sailing months offer time to negotiate and provision before the harvest conference at Ferns.","Ensure two ready coastal formations, coastal trade, troops, forts, funds and willing allies."]
+};
+// Late hearings are deliberately separated from the urgent first-month operation. No extra adventure charge.
+const late=new Set(["s105","s106","s112","s115","s118","s123","s124","s212","s218","s224"]);
+const supported=c=>c?.manuscript?.id==="crowns-of-eire", enabled=c=>supported(c)&&c.calendarV2===true;
+function sceneMonth(s){return late.has(s?.parentId||s?.id)?2:0}
+function chapterOffset(id){return offsets[id]}
+function nextGap(row,next){let a=offsets[row?.chapter.id],b=offsets[next?.chapter.id];return Number.isInteger(a)&&Number.isInteger(b)?Math.max(1,b-a):1}
+function goal(c,w,row,next,scene){if(!row)return Math.ceil(w.tick/12)*12;let start=c.chapters[row.chapter.id].start;return scene?Math.max(w.tick,start+sceneMonth(scene)*4):Math.max(w.tick,start+nextGap(row,next)*12)}
+function developmentFor(c,w,row){let offset=(offsets[row?.chapter.id]??0)+Math.floor((w.tick-c.chapters[row.chapter.id].start)/12),d=development[offset];return {id:"development-"+w.season,title:d?.[0]||"Domain development",description:d?.[1]||"The three offices attend to their own obligations before the next chapter.",priorities:d?.[2]||"Prepare for the next chapter using the live strategic readiness ledger.",kind:"development",chapter:row.chapter.id}}
+function storyTurn(row){return {id:row.chapter.id,title:row.chapter.title,kind:"story",chapter:row.chapter.id}}
+function freeMonth(c,w){return !!c.seasonTurn&&!c.seasonTurn.closed&&(c.seasonTurn.kind==="development"||w.month!==0)}
+function dateLabel(t){return seasonNames[Math.floor(t/12)%4]+" · Year "+(Math.floor(t/48)+1)+" · Month "+(Math.floor(t/4)%3+1)}
+function plannedDate(c,row){let actual=c.chapters[row.chapter.id];if(actual)return actual.start;let rows=CampaignEngine.sceneRows(c.manuscript),cur=CampaignEngine.current(c),offset=offsets[row.chapter.id];if(!Number.isInteger(offset))return null;if(cur&&enabled(c)){let co=offsets[cur.chapter.id];if(Number.isInteger(co))return c.chapters[cur.chapter.id].start+(offset-co)*12;}if(c.index<0&&enabled(c))return offset*12;return null}
+return {plan,offsets,development,supported,enabled,sceneMonth,chapterOffset,nextGap,goal,developmentFor,storyTurn,freeMonth,dateLabel,plannedDate};
+})();
