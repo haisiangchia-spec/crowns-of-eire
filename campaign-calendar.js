@@ -51,12 +51,13 @@ const development={
  21:["The sea-road muster","The sailing months offer time to negotiate and provision before the harvest conference at Ferns.","Ensure two ready coastal formations, coastal trade, troops, forts, funds and willing allies."]
 };
 // Late hearings are deliberately separated from the urgent first-month operation. No extra adventure charge.
-const late=new Set(["s105","s106","s112","s115","s118","s123","s124","s212","s218","s224","s306","s312","s317","s321","s324","s406","s408","s412","s415","s417","s418","s424","s503","s506","s509","s512","s515","s517","s524"]);
+const late=new Set(["s105","s106","s112","s115","s118","s123","s124","s212","s218","s224","s306","s312","s317","s318","s321","s324","s406","s408","s409","s412","s415","s417","s418","s424","s503","s506","s509","s512","s515","s517","s518","s524"]);
 const supported=c=>c?.manuscript?.id==="crowns-of-eire", enabled=c=>supported(c)&&c.calendarV2===true;
 function sceneMonth(s){return late.has(s?.parentId||s?.id)?2:0}
 function chapterOffset(id){return offsets[id]}
 function nextGap(row,next){let a=offsets[row?.chapter.id],b=offsets[next?.chapter.id];return Number.isInteger(a)&&Number.isInteger(b)?Math.max(1,b-a):1}
-function goal(c,w,row,next,scene){if(!row)return Math.ceil(w.tick/12)*12;let start=c.chapters[row.chapter.id].start;return scene?Math.max(w.tick,start+sceneMonth(scene)*4):Math.max(w.tick,start+nextGap(row,next)*12)}
+function releaseOffset(s){return s?.id==="s524"?12:sceneMonth(s)*4}
+function goal(c,w,row,next,scene){if(!row)return Math.ceil(w.tick/12)*12;let start=c.chapters[row.chapter.id].start;return scene?Math.max(w.tick,start+releaseOffset(scene)):Math.max(w.tick,start+nextGap(row,next)*12)}
 function developmentFor(c,w,row){let offset=(offsets[row?.chapter.id]??0)+Math.floor((w.tick-c.chapters[row.chapter.id].start)/12),d=development[offset];return {id:"development-"+w.season,title:d?.[0]||"Domain development",description:d?.[1]||"The three offices attend to their own obligations before the next chapter.",priorities:d?.[2]||"Prepare for the next chapter using the live strategic readiness ledger.",kind:"development",chapter:row.chapter.id}}
 function storyTurn(row){return {id:row.chapter.id,title:row.chapter.title,kind:"story",chapter:row.chapter.id}}
 function freeMonth(c,w){return !!c.seasonTurn&&!c.seasonTurn.closed&&(c.seasonTurn.kind==="development"||w.month!==0)}
@@ -68,9 +69,9 @@ function monthSchedule(c,w){
  for(let offset=0;offset<=last;offset++){let r=rows.find(r=>offsets[r.chapter.id]===offset),dev=development[offset],start=anchor+offset*12;if(start<0)continue;bySeason.set(start,{start,kind:r?"story":"development",title:r?.chapter.title||dev?.[0]||"Domain development",row:r,planned:true});}
  for(let t of [...(c.seasonArchive||[]),...(c.seasonTurn?[c.seasonTurn]:[])])if(Number.isInteger(t.start)&&t.start%12===0){let r=rows.find(r=>r.chapter.id===(t.chapter||t.scene));bySeason.set(t.start,{start:t.start,kind:t.kind||"story",title:t.title||r?.chapter.title||"Recorded campaign season",row:t.kind==="development"?undefined:r,planned:false});}
  for(let r of rows){let rec=c.chapters[r.chapter.id];if(rec)bySeason.set(rec.start,{start:rec.start,kind:"story",title:r.chapter.title,row:r,planned:false});}
- let now=w.season*12+w.month*4,started=c.index>=0;
+ let now=w.season*12+w.month*4,started=c.index>=0;if(!c.finished&&cur?.chapter.id==="b5c8"&&now===c.chapters.b5c8.start+12)now-=4;
  return [...bySeason.values()].sort((a,b)=>a.start-b.start).flatMap(season=>[0,1,2].map(month=>{let tick=season.start+month*4,status=!started?"Locked":tick<now||c.finished&&tick<=now?"Complete":tick===now&&!c.finished?"Open":"Locked";let story=season.kind==="story"&&month===0,hearing=season.kind==="story"&&month===2&&season.row?.chapter.scenes.some(s=>sceneMonth(s)===2);return {tick,year:Math.floor(tick/48)+1,season:seasonNames[Math.floor(tick/12)%4],month:month+1,status,kind:story?"Campaign":hearing?"Campaign & domain":"Domain development",title:season.title,row:season.row,story,hearing,discretionary:!story}}));
 }
-return {plan,offsets,development,supported,enabled,sceneMonth,chapterOffset,nextGap,goal,developmentFor,storyTurn,freeMonth,dateLabel,plannedDate,monthSchedule};
+return {plan,offsets,development,supported,enabled,sceneMonth,releaseOffset,chapterOffset,nextGap,goal,developmentFor,storyTurn,freeMonth,dateLabel,plannedDate,monthSchedule};
 })();
 

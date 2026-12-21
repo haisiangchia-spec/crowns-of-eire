@@ -161,9 +161,10 @@ CampaignData.books.push(book);CampaignData.partial=false;
    no resurrected artifact, and no constitutional victory from a dice roll. */
 const CampaignFinale=(()=>{
 const D=DomainEngine;
+function consent(c,d){let a=c.accords[d.atlasCode||d.id];if(!a)return "unrecorded";if(a.status!=="ratified")return a.status;if(a.regent?a.regent!==d.regentPerson:Number.isInteger(d.successionTick)&&d.successionTick>a.tick)return "reconfirmation required";return "ratified";}
 function council(c,w){
- const anchor=w.domains.find(d=>d.atlasCode==="mide"),land=w.provinces.filter(p=>p.id!=="f1"),root=id=>{let d=D.domain(w,id);return D.domain(w,d?.parentRealm)||d;},owners=[...new Set(land.map(p=>root(p.owner)?.id).filter(Boolean).concat(anchor?[anchor.id]:[]))],domains=owners.map(id=>D.domain(w,id)).filter(Boolean);
- let rows=domains.map(d=>({id:d.id,code:d.atlasCode||d.id,name:d.name,living:!!d.regentPerson&&Politics.active(Politics.person(w,d.regentPerson)),status:c.accords[d.atlasCode||d.id]?.status||"unrecorded",foreign:d.atlasCode==="deep"}));
+ const anchor=w.domains.find(d=>d.atlasCode==="mide"),land=w.provinces.filter(p=>p.id!=="f1"),root=id=>{let d=D.domain(w,id),seen=new Set();while(d?.parentRealm&&!seen.has(d.id)){seen.add(d.id);let parent=D.domain(w,d.parentRealm);if(!parent)break;d=parent;}return d;},owners=[...new Set(land.map(p=>root(p.owner)?.id).filter(Boolean).concat(anchor?[anchor.id]:[]))],domains=owners.map(id=>D.domain(w,id)).filter(Boolean);
+ let rows=domains.map(d=>({id:d.id,code:d.atlasCode||d.id,name:d.name,living:!!d.regentPerson&&Politics.active(Politics.person(w,d.regentPerson)),status:consent(c,d),foreign:d.atlasCode==="deep"}));
  let valid=rows.filter(r=>r.living&&r.status==="ratified"&&!r.foreign),missing=rows.filter(r=>!valid.includes(r)),wars=[];for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++)if(D.atWar(w,rows[i].id,rows[j].id))wars.push([rows[i].name,rows[j].name]);
  let occupied=land.filter(p=>!p.owner||p.occupier&&root(p.occupier)?.id!==root(p.owner)?.id).map(p=>p.id);
  return {rows,valid,missing,wars,occupied,full:!!anchor&&valid.length===rows.length&&rows.length>=1&&!wars.length&&!occupied.length,partial:!!anchor&&valid.some(r=>r.id===anchor.id)&&valid.length>1,anchor:anchor?.atlasCode||"mide"};
@@ -171,7 +172,7 @@ function council(c,w){
 function threat(c,w){let shard=w.relics?.find(r=>r.key==="eye"),balor=w.people?.find(p=>p.name==="Balor of the Evil Eye"),record=c.flags.eyeResolution||"uncontained",status=balor?.status||"Unknown";return {record,shard:shard?{status:shard.status,province:shard.province,custodian:shard.custodian}:null,balor:status,resolved:shard?.status==="Destroyed"&&status==="Dead"?"destroyed":shard?.status==="Sealed"&&["Dead","Imprisoned"].includes(status)&&record==="sealed"?"sealed":["partial","destroyed","sealed"].includes(record)?"partial":"uncontained"}}
 function prepare(c,w,s){
  if(!s||!/^s5/.test(s.id))return;let r=c.scenes[s.id];if(!r||r.status==="Resolved")return;
- if(s.ratification){let d=w.domains.find(d=>d.atlasCode===s.ratification);r.finalVote={living:!!d?.regentPerson&&Politics.active(Politics.person(w,d.regentPerson)),sovereign:council(c,w).rows.some(x=>x.code===s.ratification),status:c.accords[s.ratification]?.status||"unrecorded"};}
+ if(s.ratification){let d=w.domains.find(d=>d.atlasCode===s.ratification);r.finalVote={living:!!d?.regentPerson&&Politics.active(Politics.person(w,d.regentPerson)),sovereign:council(c,w).rows.some(x=>x.code===s.ratification),status:d?consent(c,d):"unrecorded"};}
  if(s.id==="s524")r.finalCouncil=council(c,w);
  if(["s520","s520-d4","s520-d5","s524"].includes(s.id))r.finalThreat=threat(c,w);
 }
@@ -185,5 +186,5 @@ function decorate(c,s,out){
  return {...out,outcomes,description:out.description+" "+summary,progression:{...out.progression,description:out.progression.description+" "+summary},beatNotes:[...(out.beatNotes||[]),q.missing.length?"Unratified or vacant courts: "+q.missing.map(x=>x.name).join(", "):"All current territorial sovereigns ratified.",...q.wars.map(pair=>"Unsettled war: "+pair.join(" / "))]};
 }
 function complete(c,w,s,r){if(s.id!=="s524")return;let q=r.finalCouncil||council(c,w),t=r.finalThreat||threat(c,w);c.finale={tick:w.tick,political:c.flags.politicalEnding||"independent",threat:t.resolved,ratified:q.valid.map(x=>x.name),required:q.rows.map(x=>x.name),missing:q.missing.map(x=>x.name),wars:q.wars,occupied:q.occupied};}
-return {council,threat,prepare,decorate,complete,threatText};
+return {council,consent,threat,prepare,decorate,complete,threatText};
 })();
