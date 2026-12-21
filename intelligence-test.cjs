@@ -1,0 +1,17 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+let seed=577;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const math=Object.create(Math);math.random=rand;
+const ctx=vm.createContext({console,assert,localStorage:{getItem(){return null},setItem(){}},Math:math,months:Number(process.env.LIVING_MONTHS||12)});
+for(const file of ['index.html','domain-engine.js','domain-npc.js','heritage.js','atlas-world.js','politics-data.js','politics.js','domain-ui.js','heritage-ui.js','politics-ui.js','atlas-ui.js','gazetteer-data.js','gazetteer.js','atlas-links.js','gazetteer-ui.js','character-data.js','character-engine.js','npc-profiles.js','character-ui.js','campaign-data.js','book-two-data.js','court-personnel.js','campaign-war.js','campaign-dungeons.js','strategic-campaign.js','seasonal-campaign.js','campaign-calendar.js','campaign-engine.js','domain-opportunities.js','opportunity-ui.js','campaign-ui.js']){let s=fs.readFileSync(__dirname+'/'+file,'utf8');if(file.endsWith('.html'))s=s.split('<script>')[1].split('</script>')[0];vm.runInContext(s,ctx,{filename:file})}
+vm.runInContext(`
+const D=DomainEngine,N=DomainNPC,P=CampaignEngine;
+assert.deepEqual([-10,-9,-1,0,4,5,9,10].map(D.marginGrade),["major-failure","failure","failure","weak","weak","success","success","strong"]);
+let st=defaultState(),w=st.domainWorld=AtlasWorld.create(atlas),c=st.campaign=P.create(CampaignData);
+let target=w.domains.find(d=>d.atlasCode==="brega"),observer=w.domains.find(d=>d.atlasCode==="mide"),province=w.provinces.find(p=>p.owner===target.id),a=Politics.person(w,observer.regentPerson),contact=Politics.people(w,target).find(p=>p.id!==target.regentPerson&&["heir","consort","law","guild"].includes(p.role));
+assert(contact);N.setPersonalRS(w,contact.id,a.id,5,"Trusted contact");assert.equal(N.personalRS(w,contact.id,a.id),5);assert.equal(N.intelNetwork(w,observer,target,province.id,"Espionage").personal,3);
+let op=N.registerOperation(w,{id:"test-secret",owner:target.id,target:observer.id,province:province.id,kind:"Espionage",detail:"Investigating border records"});
+let seq=[20,1],r=N.intelTest(w,observer,target,op,()=>seq.shift());assert(r.known);assert.equal(r.grade,"strong");assert(r.text.includes(target.name));assert(!P.playerExport(c,w).sharedIntelligence.length);assert(N.responseIntel(w,observer).length);
+let before=observer.gb,rr=N.activeIntel(w,observer,target,province.id,a,()=>1,{die:20,rp:0});assert.equal(observer.gb,before-1);assert(rr.known);assert.equal(rr.mode,"Active");
+let far=w.domains.find(d=>d!==target&&d!==observer&&d.regentPerson),bad=N.intelTest(w,far,target,op,()=>20,{die:1});assert.equal(bad.grade,"major-failure");assert(N.intelRows(w).some(x=>x.observer===target.id&&x.mode==="Counterintelligence"));
+let s=P.sceneRows(c.manuscript).flatMap(x=>x.chapter.scenes).find(s=>s.challenge.kind==="check"&&!s.challenge.sequence),story=P.story(c,s);for(let g of ["strong","success","weak","failure","major-failure"])assert(story.outcomes.some(o=>o.when===g),"Missing "+g);let dc=s.challenge.dc;for(let m of [-10,-9,0,5,10]){let rec={roll:{total:dc+m,passed:m>=0}};assert(story.outcomes.some(o=>o.when===D.marginGrade(m)&&P.matching(o,rec,s.challenge)))}
+assert(N.validateIntel(w));assert(D.validate(w,atlas));console.log("PASS five grade boundaries; opposed intelligence, personal RS, cost, privacy, compromise and NPC knowledge.");
+`,ctx)
