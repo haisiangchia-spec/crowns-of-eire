@@ -27,5 +27,15 @@ function storyTurn(row){return {id:row.chapter.id,title:row.chapter.title,kind:"
 function freeMonth(c,w){return !!c.seasonTurn&&!c.seasonTurn.closed&&(c.seasonTurn.kind==="development"||w.month!==0)}
 function dateLabel(t){return seasonNames[Math.floor(t/12)%4]+" · Year "+(Math.floor(t/48)+1)+" · Month "+(Math.floor(t/4)%3+1)}
 function plannedDate(c,row){let actual=c.chapters[row.chapter.id];if(actual)return actual.start;let rows=CampaignEngine.sceneRows(c.manuscript),cur=CampaignEngine.current(c),offset=offsets[row.chapter.id];if(!Number.isInteger(offset))return null;if(cur&&enabled(c)){let co=offsets[cur.chapter.id];if(Number.isInteger(co))return c.chapters[cur.chapter.id].start+(offset-co)*12;}if(c.index<0&&enabled(c))return offset*12;return null}
-return {plan,offsets,development,supported,enabled,sceneMonth,chapterOffset,nextGap,goal,developmentFor,storyTurn,freeMonth,dateLabel,plannedDate};
+// Chronological month slots, including development seasons, with actual dates taking precedence.
+function monthSchedule(c,w){
+ let rows=CampaignEngine.sceneRows(c.manuscript),cur=CampaignEngine.current(c),anchor=cur&&Number.isInteger(offsets[cur.chapter.id])?c.chapters[cur.chapter.id].start-offsets[cur.chapter.id]*12:Math.ceil(w.tick/12)*12,bySeason=new Map(),last=Math.max(-1,...rows.map(r=>offsets[r.chapter.id]??-1));
+ for(let offset=0;offset<=last;offset++){let r=rows.find(r=>offsets[r.chapter.id]===offset),dev=development[offset],start=anchor+offset*12;if(start<0)continue;bySeason.set(start,{start,kind:r?"story":"development",title:r?.chapter.title||dev?.[0]||"Domain development",row:r,planned:true});}
+ for(let t of [...(c.seasonArchive||[]),...(c.seasonTurn?[c.seasonTurn]:[])])if(Number.isInteger(t.start)&&t.start%12===0){let r=rows.find(r=>r.chapter.id===(t.chapter||t.scene));bySeason.set(t.start,{start:t.start,kind:t.kind||"story",title:t.title||r?.chapter.title||"Recorded campaign season",row:t.kind==="development"?undefined:r,planned:false});}
+ for(let r of rows){let rec=c.chapters[r.chapter.id];if(rec)bySeason.set(rec.start,{start:rec.start,kind:"story",title:r.chapter.title,row:r,planned:false});}
+ let now=w.season*12+w.month*4,started=c.index>=0;
+ return [...bySeason.values()].sort((a,b)=>a.start-b.start).flatMap(season=>[0,1,2].map(month=>{let tick=season.start+month*4,status=!started?"Locked":tick<now||c.finished&&tick<=now?"Complete":tick===now&&!c.finished?"Open":"Locked";let story=season.kind==="story"&&month===0,hearing=season.kind==="story"&&month===2&&season.row?.chapter.scenes.some(s=>sceneMonth(s)===2);return {tick,year:Math.floor(tick/48)+1,season:seasonNames[Math.floor(tick/12)%4],month:month+1,status,kind:story?"Campaign":hearing?"Campaign & domain":"Domain development",title:season.title,row:season.row,story,hearing,discretionary:!story}}));
+}
+return {plan,offsets,development,supported,enabled,sceneMonth,chapterOffset,nextGap,goal,developmentFor,storyTurn,freeMonth,dateLabel,plannedDate,monthSchedule};
 })();
+

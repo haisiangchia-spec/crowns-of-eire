@@ -59,3 +59,21 @@ button.atlas-ref:hover{background:transparent;color:var(--gold-dark);border:0}bu
 @media(max-width:600px){.campaign-dialog{padding:16px}.campaign-response{padding:9px!important}.campaign-result-option{padding:10px}.campaign-dialog .actions button{flex:1 1 145px}}
 
 @media(max-width:600px){details[data-campaign-chapter]{padding:0 8px}details[data-campaign-chapter]>.campaign-scene{padding:12px 8px;border-left:0;border-right:0;border-radius:0}.campaign-scene .campaign-response{margin-left:0;margin-right:0}.campaign-scene .campaign-result-option{padding:9px}.campaign-scene .campaign-dialog{margin:auto}}
+
+/* Chronicle: monthly calendar, narrow screens included. */
+.calendar-heading{font-size:.95rem;color:var(--moss,#2d4a3e);font-weight:600;margin:10px 0}
+.calendar-current{border:1px solid var(--line);border-left:4px solid var(--moss,#2d4a3e);border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+.calendar-current h3{margin:5px 0 10px}
+.calendar-current>.card{margin:12px 0 0;padding:12px}
+.calendar-years details{margin:8px 0}
+.calendar-season{padding:7px 0}
+.calendar-season h4{margin:8px 0}
+.calendar-month{display:grid;grid-template-columns:minmax(82px,26%) minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:12px 5px;align-items:start}
+.calendar-month.open{background:#e8eee6;border-left:3px solid var(--moss,#2d4a3e);padding-left:9px;border-radius:4px}
+.calendar-month-date{display:flex;flex-direction:column;gap:4px}
+.calendar-month-status{font-size:.8rem;color:#5c655a}
+.calendar-month.open .calendar-month-status{font-weight:700;color:#274a3b}
+.calendar-month.locked{color:#5f655e}
+.calendar-month-content p{margin:4px 0;font-size:.9rem}
+.calendar-month-content button{font-size:.82rem;margin-top:6px;padding:6px 9px;max-width:100%}
+@media(max-width:600px){.calendar-month{grid-template-columns:minmax(68px,28%) minmax(0,1fr);gap:7px;padding:10px 3px}.calendar-current{padding:10px}.calendar-current>button{width:100%}}
