@@ -2,10 +2,19 @@
 const CampaignCalendar=(()=>{
 const plan=[
  ["b1c1",0],["b1c2",2],["b1c3",3],["b1c4",4],["b1c5",5],["b1c6",6],["b1c7",8],["b1c8",11],
- ["b2c1",12],["b2c2",13],["b2c3",14],["b2c4",15],["b2c5",17],["b2c6",18],["b2c7",22],["b2c8",23]
+ ["b2c1",12],["b2c2",13],["b2c3",14],["b2c4",15],["b2c5",17],["b2c6",18],["b2c7",22],["b2c8",23],
+ ["b3c1",24],["b3c2",26],["b3c3",28],["b3c4",30],["b3c5",32],["b3c6",34],["b3c7",37],["b3c8",39]
 ];
 const offsets=Object.fromEntries(plan);
 const development={
+ 25:["Shannon charters","Prepare reciprocal passage without claiming Uí Maine’s holdings.","Build roads and trade routes; gather intelligence and train court officers."],
+ 27:["Protect the heirs","The western inquiry tests the security of every household.","Address succession crises, counterintelligence and voluntary kinship arrangements."],
+ 29:["The wounded land","The sacred sites demand patient recovery and consultation.","Research lawful rituals; develop sources and train the Flame’s companions."],
+ 31:["The western network","Prepare for trade and sacred cooperation beyond Mide.","Negotiate passage, fund routes, build depots and shore up local holdings."],
+ 33:["Northern preparations","The northern watch needs actual supplied formations and lawful routes.","Muster three field formations, establish supply and seek named allied pledges."],
+ 35:["After the watch","The commanders and households must recover and account for losses.","Repair units, pay upkeep, settle claims and address local threats."],
+ 36:["Changing households","Northern and western dynasties may have changed.","Investigate new rulers, review RS and existing accords, develop estates."],
+ 38:["Before the many crowns","Gather real records and readiness before the final assembly.","Consolidate routes, wards, forces and independent council pledges."],
  1:["The household takes root","The new compact must become a working government. Appoint officers, secure Tara, earn the confidence of the free moot and prepare for the harvest recognition.","Fortify Tara, build local readiness, improve loyalty and seek witnesses."],
  7:["Peace on the Five Roads","The roads carry the consequences of the border settlement. Whether peace is secure or fragile, households need relief and the companies need supply.","Repair losses, build a supply depot, keep trade open and prepare sacred works."],
  9:["The hearths of Mide","The college's decision and the expedition have changed the court's obligations. The spring assemblies call for lasting stewardship.","Expand Sources, endow a grove, research a realm ritual and settle personal commitments. Use voluntary treasury transfers to fund the Sacred Flame if required."],
@@ -16,7 +25,7 @@ const development={
  21:["The sea-road muster","The sailing months offer time to negotiate and provision before the harvest conference at Ferns.","Ensure two ready coastal formations, coastal trade, troops, forts, funds and willing allies."]
 };
 // Late hearings are deliberately separated from the urgent first-month operation. No extra adventure charge.
-const late=new Set(["s105","s106","s112","s115","s118","s123","s124","s212","s218","s224"]);
+const late=new Set(["s105","s106","s112","s115","s118","s123","s124","s212","s218","s224","s306","s312","s317","s321","s324"]);
 const supported=c=>c?.manuscript?.id==="crowns-of-eire", enabled=c=>supported(c)&&c.calendarV2===true;
 function sceneMonth(s){return late.has(s?.parentId||s?.id)?2:0}
 function chapterOffset(id){return offsets[id]}
