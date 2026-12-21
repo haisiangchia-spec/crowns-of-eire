@@ -75,3 +75,14 @@ Corrections:
 - Earlier war/dungeon regression fixtures now use the real six-year calendar and twelve weekly moves, rather than obsolete chapter/scene-season counts. The generic engine fixture chooses the actual five-grade result and checks current GM/player controls.
 
 Run `node cross-book-audit-test.cjs`, `EIRE_AUDIT=1 node book-five-test.cjs`, `EIRE_FULL=1 EIRE_SEAL=1 node book-five-test.cjs`, `EIRE_FAIL=1 node book-five-test.cjs`, `node book-five-saga-test.cjs`, and `LIVING_MONTHS=3 node living-world-test.cjs`. The deterministic opportunity audit counts available entries (including target/location variants), not unique adventure plots. Autonomous NPC operation, mortality and privacy have separate targeted tests; the full twenty-year fixture uses manual NPC policy and deterministic table outcomes, not a simulated twenty-year autonomous campaign or a substitute for human playtesting.
+
+## v0.29.0 — The divided Eye and the last crossing
+
+The early books foreshadow the silver bough, damaged crossings, the broken divine Eye and the three independent witness traditions. Earlier parent-scene hooks expand political, personal and sacred stakes without rewriting resolved campaign history. Book V adds distinct narration and GM guidance for its parent scenes, individual court ratifications, military contacts and vault stages.
+
+The final expedition uses the last watch of Dún Balair: four real weekly war moves interleaved with personal Otherworld scenes, in the original reserved month. The other two Book V operations remain intact. Only the first week permits direct personal intervention by the PCs on the mortal front; commanders carry the rest. Actual military protection affects the sentinel encounter and final reinforcements. The completed Otherworld objective may help a real allied formation during the last contact.
+
+Three five-grade anchor checks govern the permanent suppression of Balor's legendary actions; a single conditional repair may follow the boss. Full closing requires the three anchors and the encounter objective; the Eye outcome still depends on actual relic custody. A limited ward and withdrawal remain valid endings. The linked crossings may close without exterminating the Aes Sí or changing ordinary holding rights. The Otherworld travel restrictions are GM-facing table rules; corruption, anchor status and applicable military consequences are tracked by the engine.
+
+The calendar remains 20 years / 240 months and 200 discretionary months per office. Nine operations use 36 war moves. The revised manuscript has 260 potential compulsory beats (259 on the complete-objective path, excluding the conditional repair), plus the existing optional scene beats. Already-released beats are preserved; an already-open final battle retains its original sequence to avoid retroactive actions.
+
