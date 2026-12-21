@@ -21,3 +21,7 @@ Data is stored locally in your browser. Export backups. Do not put confidential 
 Character creation and setting options; pantheon and bloodlines; comprehensive multi-domain engine; strategic warfare and realm magic; expanded atlas; three-hero campaign and DM tools.
 
 See the app's Sources and design boundary section for rules and mythological references.
+
+
+### Personal sagas (Books I–II)
+Each of the three player offices has six optional, ordered personal undertakings, three per book. Open the selected office in Domain Desk → Opportunities → Personal saga during a discretionary month. Each undertaking commits one Standard action and requires the regent personally. A resolved outcome (including refusal or failure) opens the next stage when its story window begins; abandonment spends the action but permits a later retry. The campaign calendar never requires a saga stage. Previously resolved saga scenes count toward the chain. The GM releases the private briefing, resolves the decision or five-grade check, and records actual relationship and narrative effects. Share only a completed result with the party, with the officeholder’s agreement. No automatic marriage, blood transfer, title or retroactive public scene change.
