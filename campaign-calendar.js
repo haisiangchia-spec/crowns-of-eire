@@ -4,10 +4,23 @@ const plan=[
  ["b1c1",0],["b1c2",2],["b1c3",3],["b1c4",4],["b1c5",5],["b1c6",6],["b1c7",8],["b1c8",11],
  ["b2c1",12],["b2c2",13],["b2c3",14],["b2c4",15],["b2c5",17],["b2c6",18],["b2c7",22],["b2c8",23],
  ["b3c1",24],["b3c2",26],["b3c3",28],["b3c4",30],["b3c5",32],["b3c6",34],["b3c7",37],["b3c8",39],
- ["b4c1",40],["b4c2",43],["b4c3",46],["b4c4",48],["b4c5",51],["b4c6",54],["b4c7",57],["b4c8",59]
+ ["b4c1",40],["b4c2",43],["b4c3",46],["b4c4",48],["b4c5",51],["b4c6",54],["b4c7",57],["b4c8",59],
+ ["b5c1",60],["b5c2",62],["b5c3",64],["b5c4",67],["b5c5",70],["b5c6",73],["b5c7",77],["b5c8",79]
 ];
 const offsets=Object.fromEntries(plan);
 const development={
+ 61:["Before the northern seals","Ratification needs living authorities and actual peaceful relations.","Resolve disputes, consult heirs and negotiate existing wars through lawful diplomacy."],
+ 63:["The sovereign councils","The western and northern ratifications leave individual reservations.","Review actual accords, RS, holding rights and intelligence; address any contested succession."],
+ 65:["The southern accounts","Establish genuine fiscal and commercial preparations.","Develop open routes, pay armies, honour separate port guarantees and protect witnesses."],
+ 66:["The sacred warrant","The Cairn inquiry needs independent witnesses and actual ritual access.","Investigate Bloodtheft and assassination threats, research rituals and prepare the party's resources."],
+ 68:["The oath's aftermath","The Cairn expedition and sacred courts leave concrete evidence or unresolved risks.","Review the actual relic and intelligence ledgers; settle disputes and protect sources."],
+ 69:["The northern muster","The offshore expedition needs real ships, captains and lawful routes.","Muster supplied fleets and specifically pledged allied ships; stage at Foyle or Tír Conaill."],
+ 71:["After the convoy","Assess actual maritime damage, ship commitments and landing capacity.","Repair hulls, fund supply, secure lawful access and prepare transports."],
+ 72:["The fortress preparations","No force reaches Dún Balair without an actual route.","Move or transport supplied formations lawfully; prepare siege support and negotiate independent safe conduct."],
+ 74:["The saltglass preparations","The fortress result determines what real access the household can obtain.","Seek actual shard custody, verify intelligence and prepare protective realm rituals."],
+ 75:["The oath and the shard","The final encounter requires actual personal resources and evidence.","Research, train, recover and bring the Eye-shard through the normal custody and travel rules."],
+ 76:["Before the gaze","A final voluntary approach must be chosen without inventing a successful assault.","Address outstanding threats, active war, sanctuary and available spell resources."],
+ 78:["The last councils","The household prepares an honest account of the actual world.","Resolve lawful ratifications, active wars and occupations; pursue final personal sagas and relief."],
  41:["The Nore charter","The border kingdom demands proof of lawful dealings.","Develop routes, local holdings and court intelligence; seek independent consent."],
  42:["The southern warrants","Prepare for competing claims of ritual and dynastic precedence.","Review heirs, succession disputes, domain RS and actual political agreements."],
  44:["The southern host","Prepare the land-watch operation, rather than promising troops that do not exist.","Deploy three supplied formations, fund depots and negotiate actual access."],
@@ -38,7 +51,7 @@ const development={
  21:["The sea-road muster","The sailing months offer time to negotiate and provision before the harvest conference at Ferns.","Ensure two ready coastal formations, coastal trade, troops, forts, funds and willing allies."]
 };
 // Late hearings are deliberately separated from the urgent first-month operation. No extra adventure charge.
-const late=new Set(["s105","s106","s112","s115","s118","s123","s124","s212","s218","s224","s306","s312","s317","s321","s324","s406","s408","s412","s415","s417","s418","s424"]);
+const late=new Set(["s105","s106","s112","s115","s118","s123","s124","s212","s218","s224","s306","s312","s317","s321","s324","s406","s408","s412","s415","s417","s418","s424","s503","s506","s509","s512","s515","s517","s524"]);
 const supported=c=>c?.manuscript?.id==="crowns-of-eire", enabled=c=>supported(c)&&c.calendarV2===true;
 function sceneMonth(s){return late.has(s?.parentId||s?.id)?2:0}
 function chapterOffset(id){return offsets[id]}

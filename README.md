@@ -51,3 +51,13 @@ Two four-move operations share the existing war engine, plus eight individually 
 Unshared saga branches may inform GM adjudication but do not disclose private details in public scene text. NPCs are no longer protected from automated mortality merely by an appearance in a distant future scene; currently revealed compulsory encounters can receive the existing mortality review. Book III saves append Book IV without replacing their customised manuscript or history.
 
 Run `node book-four-test.cjs` for the full calendar and migration, `EIRE_FAIL=1 node book-four-test.cjs` for major-failure/withdrawal outcomes, and `node book-four-saga-test.cjs` for all 36 saga stages. These deterministic regressions do not replace GM decisions or an actual tabletop encounter. Book V remains unpublished.
+
+## v0.27.0 — Book V: The Twilight of the Gods
+
+The concluding five years (years 16–20) add eight chapters, level 20 before the final confrontation, 52 discretionary months per office, and nine ordered optional saga stages. The finished campaign covers 240 months, 200 discretionary months per office, 40 chapters, 45 saga stages and 246 compulsory beats on the complete-objective route. Eight military operations provide 32 weekly moves across the five books.
+
+Current living courts consider the common compact independently. The final High Crown requires ratification by every actual territorial sovereign, no unresolved internal wars, no disputed occupation and no vacant court. A voluntary council or independent realms may remain even after a successful confrontation. The Eye's destruction, containment or survival follows actual adventure outcomes and relic custody, independently of the constitution. No forced annexation, invented troops, automatic loot or victory follows from merely reaching the final chapter.
+
+Two four-week operations use actual maritime and expeditionary readiness. Two linked adventures (Cairn Vault and Sealed Sea-Vault) have four maps, staged trials and ward encounters, an original mythic Balor profile, nonlethal sealing and withdrawal paths. The Chronicle records the final political and supernatural outcomes separately. Old saves append the final book without replacing custom manuscript or prior history; export a backup before upgrades.
+
+Run `node book-five-test.cjs`, `EIRE_FAIL=1 node book-five-test.cjs`, `EIRE_FULL=1 EIRE_SEAL=1 node book-five-test.cjs` and `node book-five-saga-test.cjs` for deterministic calendar/migration, withdrawal, unanimous ratification and sealing, and all 45 optional stages. These test fixtures do not guarantee tabletop balance or replace the GM's adjudication.
