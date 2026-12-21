@@ -1,7 +1,7 @@
 /* Domain desk interface; existing chronicle export/import is the persistence layer. */
 let domainView="Ledger",domainSelected="",domainError="";
 const DE=DomainEngine;
-function world(){if(!state.domainWorld)state.domainWorld=state.atlasStart?AtlasWorld.create(atlas):DE.make(state.realm,atlas,state.season,state.month);let w=state.domainWorld;if(!w.npcMigrated){for(let b of w.battles.filter(b=>!b.done)){let owners=[...new Set(b.units.map(i=>DE.get(w.units,i)?.owner).filter(Boolean))];for(let i=0;i<owners.length;i++)for(let j=i+1;j<owners.length;j++)if(!DE.allied(w,owners[i],owners[j]))DE.setRelation(w,owners[i],owners[j],"War")}w.npcMigrated=true}Heritage.sync(w);Politics.sync(w);return w}
+function world(){if(!state.domainWorld)state.domainWorld=state.atlasStart?AtlasWorld.create(atlas):DE.make(state.realm,atlas,state.season,state.month);let w=state.domainWorld;if(!w.npcMigrated){for(let b of w.battles.filter(b=>!b.done)){let owners=[...new Set(b.units.map(i=>DE.get(w.units,i)?.owner).filter(Boolean))];for(let i=0;i<owners.length;i++)for(let j=i+1;j<owners.length;j++)if(!DE.allied(w,owners[i],owners[j]))DE.setRelation(w,owners[i],owners[j],"War")}w.npcMigrated=true}Heritage.sync(w);Politics.sync(w);if(typeof SeasonalCampaign!=="undefined"&&SeasonalCampaign.setupCourts(w))save();return w}
 const pname=p=>atlas.find(a=>a.id===p)?.name||p||"—";
 const dname=(w,d)=>DE.domain(w,d)?.name||"Unclaimed";
 const opt=(items,val="")=>items.map(([k,n])=>'<option value="'+esc(String(k))+'" '+(String(k)===String(val)?"selected":"")+'>'+esc(String(n))+'</option>').join("");
