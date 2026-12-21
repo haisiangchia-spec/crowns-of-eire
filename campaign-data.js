@@ -339,3 +339,108 @@ s124:{
  adv:[["Máel attests to genuine road protection or lawful governance","Ask him to recount a specific achievement shown in the actual journal."],["Fintan confirms honoured legal commitments","Invite him to cite hearings or witness protections that the household actually upheld."],["Brénainn recognises an honoured sacred agreement","If a covenant was made and respected, ask him to attest to it; otherwise use another genuine witnessed deed."]],
  dis:[["Outstanding public breaches undermine the mandate","Use unresolved, actually broken public commitments or repudiated guarantees, not mere failed checks."],["The household claims powers it has not earned","Demanding immediate High Kingship or ignoring independent rulers gives the assembly reason to resist."]]}
 };
+
+// Narrative ledger labels and authored carry-over rules. These are separate from
+// the manuscript so installed campaigns can gain branching without replacing saves.
+// Each rule records its causal flag, downstream application and player-safe or
+// GM-only text. A numeric modifier is automatic; total is capped at ±3 per test.
+const CampaignFlagLabels={
+ compact:"Threefold Oath recognised",fairGuarantee:"Tailtiu fair guarantee",witnessTrail:"Witness route established",carrierKnown:"Carrier identified",witnessSafe:"Witness rescued",paymentToken:"Payment token recovered",
+ deedPublic:"Rival deed disclosed",deedPrivate:"Deed entrusted to arbiter",deedSuppressed:"Rival deed withheld",suibneTrust:"Suibne accepts arbitration",recognised:"Harvest recognition",debt:"Debt of fosterage",ledgerProof:"Grain accounts verified",clerksSafe:"Clerk rescued",networkLead:"Surviving attacker lead",sharedRelief:"Joint winter relief",ailenn:"Ailenn's relationship",courtStable:"Court settlement",tollProof:"Toll evidence",borderCase:"Double levy established",dervla:"Dervla's relationship",crossingOpen:"Barley Brook passage",borderMandate:"Council's road mandate",suibneBond:"Suibne's kinship pledge",borderSettled:"Boyne road covenant",fireCovenant:"Sacred sanctuary covenant",donnchadContact:"Donnchad correspondence",houndSpared:"Guardian spared",justice:"Independent hearing",fosterOath:"Foster-household pledge",book1Mandate:"Mandate of Mide"
+};
+const CampaignFlagValues={
+ open:"Open to all",conditional:"Conditional access",refused:"Refused",honoured:"Repayment agreement",extended:"Private extension",friend:"Friendship accepted",uncertain:"Invitation open",distant:"Distant",trusted:"Protected source",strained:"Strained",protect:"Protective patrols",mediate:"Mediation",escalate:"Escalation",kin:"Kinship renewed",truce:"Safe conduct only",rival:"Rivalry",guarded:"Guarded exchange",secret:"Private / unanswered",independent:"Independent review",limited:"Limited recognition / review",royal:"Royal judgment",renewed:"Renewed",fractured:"Fractured",endorsed:"Endorsed",contested:"Contested"
+};
+// Format: target, flag, expected value (undefined means not established), player-facing
+// contextual text, private guidance, modifier, optional response (copies the stated
+// base outcome's mechanics; the variation is a different approach, not a free upgrade).
+const CampaignBranches=[
+ ["s101-p2","compact",true,"The assembly has recognised at least the terms of the compact; the moot now asks for a specific guarantee.","Separate the fair pledge from general recognition."],
+ ["s101-p2","compact",false,"The wider oath has not secured recognition. The moot still asks for a narrower promise.","A guarantee can establish common ground without retroactively recognising the oath."],
+ ["s103","witnessTrail",true,"The gate-watch inquiry has established a route for the search.","The party follows the reconstructed trail."],
+ ["s103","witnessTrail",false,"A patrol report, rather than the household's investigation, guides the search.","The escort has had time to prepare."],
+ ["s103","carrierKnown",true,"The carrier's identifying mark is familiar from the inquiry.","The PCs can name the carrier when demanding release; it is not proof of the employer."],
+ ["s104","witnessSafe",true,"The rescued witness can be asked about the inheritance.","The witness is available for questioning, subject to actual condition."],
+ ["s104","witnessSafe",false,"The witness has not returned with the household. Róis must rely on the deed and any later testimony.","Do not assume the witness died."],
+ ["s105","fairGuarantee","open","The moot recalls the public promise of equal access to the fair.","An open guarantee lends credibility to safe conduct.",1],
+ ["s105","fairGuarantee","conditional","The moot expects the promised later review of the fair rules.","Suibne asks that his safe conduct be written into the review."],
+ ["s105","fairGuarantee","refused","Freeholders question whether a rival can attend on equal terms.","Exclusion damages the household's credibility.",-1],
+ ["s105","deedPublic",true,"The lawful examination of rival descent has already been promised.","The deed supports the negotiations.",1,["deed-hearing","Offer a witnessed hearing under the disclosed deed","Suibne accepts interim safe conduct and the promised hearing; the claim remains unresolved.","weak"]],
+ ["s105","deedPrivate",true,"","An independent arbiter holds the deed. Do not disclose it without the Crown's consent; the arbiter may arrange private mediation."],
+ ["s105","deedSuppressed",true,"","Do not expose the withheld deed in the public journal; Suibne has grounds to suspect the hearing is incomplete.",-1],
+ ["s106","witnessSafe",true,"The rescued witness is available to testify if able and willing.","Use direct sworn testimony in the hearing.",1],
+ ["s106","witnessSafe",false,"The hearing relies on surviving records and a later deposition instead of the rescued witness's presence.","Use alternative testimony; do not presume death.",-1],
+ ["s106","deedPublic",true,"The rival claim is already on the record.","An acknowledged charter provides a precedent.",1],
+ ["s106","suibneTrust",true,"Suibne has agreed to arbitration and can speak under safe conduct.","The rival supports the procedure, not necessarily the Crown.",1],
+ ["s106","suibneTrust",false,"Suibne's claim remains reserved; his consent to arbitration cannot be assumed.","He may challenge the hearing's legitimacy.",-1],
+ ["s108","fairGuarantee","open","Merchants invoke the promise of equal treatment at Tailtiu.","The charter encourages cooperative witnesses.",1],
+ ["s108","fairGuarantee","refused","Rival merchants fear that the audit will exclude them.","They are slower to cooperate.",-1],
+ ["s109","ledgerProof",true,"The threatened bundle contains accounts that have already established a discrepancy.","Attackers seek to suppress verified evidence."],
+ ["s109","ledgerProof",false,"The bundle may clarify the unresolved audit.","Protect it without treating suspicion as proof."],
+ ["s110","recognised",true,"Petitioners cite the household's recognised public authority.","A recognised mandate aids the joint plan.",1],
+ ["s110","recognised",false,"Some petitioners still question the household's authority.","Independent witnesses must reassure the petitioners.",-1],
+ ["s112","compact",true,"The three offices can refer to their public oath while discussing the charters.","A recognised promise helps identify shared obligations.",1],
+ ["s112","compact",false,"The court lacks an accepted initial compact and must establish its procedures anew.","Distrust complicates the consultation.",-1],
+ ["s112","sharedRelief",true,"The joint winter relief provides a practical example of cooperation.","Use the successful joint effort as precedent.",1],
+ ["s112","sharedRelief",false,"The unresolved relief petition illustrates the cost of divided authority.","The failed agreement exposes distrust.",-1],
+ ["s112","clerksSafe",true,"The court notes that the clerk was brought to safety.","The clerk can advise on safeguards for records if available."],
+ ["s112","networkLead",true,"","A surviving attacker may be questioned; the GM should pursue this lead only if custody was recorded."],
+ ["s113","paymentToken",false,"No recovered payment token is available; the enquiry depends on the current toll records.","Do not apply an evidence bonus for material the party never recovered."],
+ ["s113","paymentToken",true,"The recovered payment token can be compared with the toll records.","Corroborating physical evidence helps the investigation.",2],
+ ["s113","carrierKnown",true,"The carrier identified in the witness inquiry provides a useful comparison.","Use the known identity, not an assumption of guilt.",1],
+ ["s113","networkLead",true,"","The earlier surviving attacker supplies a possible connection; use recorded testimony, not an invented confession.",1],
+ ["s113","networkLead",false,"","No surviving attacker lead has been established; rely on direct material evidence."],
+ ["s114","debt","honoured","","Dervla remembers the witnessed repayment agreement and is willing to negotiate on that basis.",0,["repayment-trust","Offer a witnessed repayment and protected deposition","Dervla accepts a protected deposition and submits redacted proof.","strong"]],
+ ["s114","debt","extended","","Dervla asks that the existing instalment terms be honoured before making a fresh commitment."],
+ ["s114","debt","refused","","Dervla distrusts the Voice following repudiation; she demands independent protection before disclosure."],
+ ["s114","borderCase",true,"The double levy is already established, though responsibility may remain disputed.","Her evidence can strengthen the case."],
+ ["s114","borderCase",false,"The levy is still disputed; this testimony is an opportunity to clarify it.","Do not treat the other court as guilty."],
+ ["s115","tollProof",true,"Documentary evidence of the disputed toll is available to present at the crossing.","The wardens can hear a proposal for witnessed lawful passage rather than immediate battle.",0,["show-toll-proof","Present the documentary evidence and negotiate passage","The wagon is escorted to safety and lawful passage is agreed.","strong"]],
+ ["s115","dervla","trusted","","A source can be consulted with her consent; protect her identity in public."],
+ ["s115","dervla","strained","","The documents are available but the terms of disclosure remain disputed; do not expose her name."],
+ ["s115","dervla","distant","","Do not assume Dervla will assist or offer further evidence."],
+ ["s116","crossingOpen",true,"The crossing has reopened; captains can consider patrols rather than a forced crossing.","A reopened route supports limited protection."],
+ ["s116","crossingOpen",false,"Passage is unresolved and merchants demand a plan.","Discuss escorts or mediation without assuming war."],
+ ["s116","courtStable",true,"The agreed consultation process gives the three offices a framework for issuing orders.","Use the shared procedures."],
+ ["s116","courtStable",false,"The captains ask which office will answer for the disputed orders.","Do not presume a unanimous decision."],
+ ["s117","suibneTrust",true,"Suibne recalls the prior arbitration agreement.","The meeting opens on cordial terms.",0,["renew-arbitration","Renew kinship through the existing arbitration pledge","The cousins renew kinship without surrendering their separate claims.","strong"]],
+ ["s117","suibneTrust",false,"Suibne is guarded about the unresolved claim.","He asks for limited safe conduct before wider promises."],
+ ["s118","borderMandate","protect","The captains have been instructed to pursue limited protection.","A restrained mandate helps the negotiation.",1],
+ ["s118","borderMandate","mediate","Mide's council has authorised mediation.","The commission gives the negotiators a clear remit.",1],
+ ["s118","borderMandate","escalate","The council has entertained escalation; the other side demands assurances.","Military pressure makes agreement harder.",-1],
+ ["s118","suibneBond","kin","A personal kinship pledge supports a hearing without surrendering claims.","The kinship promise opens a channel of trust.",1],
+ ["s118","suibneBond","truce","A limited safe-conduct pledge provides a basis for meeting.","No personal reconciliation is assumed."],
+ ["s118","suibneBond","rival","The kinship compact was refused; the courts must negotiate without it.","Personal distrust complicates terms.",-1],
+ ["s118","tollProof",true,"The witnesses can refer to established toll evidence.","Documentation supports a review.",1],
+ ["s119","borderSettled",true,"The road covenant offers a possible precedent for protected pilgrimage.","Shared access is a credible precedent.",1],
+ ["s119","borderSettled",false,"The unsettled roads make protection for pilgrims a pressing question.","The college doubts that safe passage is enforceable.",-1],
+ ["s119","sharedRelief",true,"The household can point to earlier joint relief across religious communities.","Cooperation supports the sanctuary proposal.",1],
+ ["s120","ailenn","friend","","Ailenn's earlier welcome offers a private point of comparison for the Sacred Flame; no obligation to share the gift."],
+ ["s120","ailenn","uncertain","","The invitation remains unanswered; the Sacred Flame may seek counsel without presuming friendship."],
+ ["s120","ailenn","distant","","Ailenn withdrew respectfully; do not cast the stranger as a present ally."],
+ ["s121","fireCovenant",true,"The household has agreed to guardianship without seizing sacred authority.","The sanctuary's established terms support a peaceful approach.",0,["ritual-guarantee","Invoke the sanctuary covenant and calm the guardian","The guardian withdraws peacefully and the forecourt is safe.","strong"]],
+ ["s121","fireCovenant",false,"The college has not granted broad recognition; the household must act cautiously.","Do not presume ritual authority over the guardian."],
+ ["s121","donnchadContact","guarded","","The Sacred Flame has agreed a guarded research exchange. Compare observed phenomena privately; do not assert an explanation.",0,["observe-guardian","Observe the manifestation and secure the forecourt without forcing passage","The forecourt is secured and the threshold remains closed.","weak"]],
+ ["s121","donnchadContact","secret","","Correspondence remains private and unanswered. Do not introduce Donnchad as a collaborator."],
+ ["s121","donnchadContact","refused","","The exchange was refused; do not introduce his research as available."],
+ ["s122","deedPrivate",true,"","An arbiter has custody of the deed and can offer a confidential hearing if the Crown consents.",0,["arbiter-review","Ask an independent arbiter to hear protected testimony","An independent right of hearing is agreed and witnesses receive protection.","strong"]],
+ ["s122","deedSuppressed",true,"","Fintan can seek a lawful hearing without automatically exposing the concealed deed."],
+ ["s122","houndSpared",true,"The household's restraint at the mound is an example of protecting without destroying.","Use peaceful guardianship as a precedent for proportional judgment."],
+ ["s122","houndSpared",false,"The mound encounter left questions about the limits of force.","Ask for the actual facts; do not infer that the guardian was killed."],
+ ["s123","ailenn","friend","","The Sacred Flame may privately invite Ailenn, subject to actual availability and consent.",0,["trusted-guest","Offer an honoured place to a trusted guest","The gathering acknowledges a valued friendship without settling every household difference.","weak"]],
+ ["s123","dervla","trusted","","The Voice may invite Dervla without exposing her evidence or expecting romance.",0,["trusted-guest","Offer an honoured place to a trusted guest","The gathering acknowledges a valued friendship without settling every household difference.","weak"]],
+ ["s123","suibneBond","kin","Kinship has been renewed; Suibne may be invited on that basis if willing.","Do not presume acceptance."],
+ ["s123","justice","independent","The court has agreed to independent hearings; guests may speak under that protection.","Use the established pledge."],
+ ["s123","justice","limited","The court retains final judgment; guests may question the limits of the pledge.","Do not imply independence."],
+ ["s123","justice","royal","The moot remains concerned about access to royal judgment.","The gathering offers a chance for reconciliation."],
+ ["s124","fosterOath","renewed","The household renewed its shared obligations at the winter gathering.","A united public pledge supports the mandate.",1],
+ ["s124","fosterOath","strained","Personal differences remain; the assembly seeks evidence of common purpose.","Do not presume reconciliation."],
+ ["s124","fosterOath","fractured","The household's disagreements became public; the assembly seeks assurances.","Visible division weakens credibility.",-1],
+ ["s124","justice","independent","Independent petition rights form part of the household's record.","The lawkeepers can attest to the procedure.",1],
+ ["s124","justice","limited","The court has established limited review while retaining final judgment.","The lawkeepers acknowledge the safeguard without claiming full independence."],
+ ["s124","justice","royal","The moot questions the court's refusal of independent review.","The restricted hearing weakens the claim.",-1],
+ ["s124","fireCovenant",true,"The sanctuary covenant stands as a commitment to sacred independence.","The keepers can cite it in support.",1],
+ ["s124","borderSettled",true,"The road covenant is a concrete achievement of shared protection.","The witnesses can cite it.",1],
+ ["s124","recognised",false,"The earlier harvest recognition remains contested.","The assembly requires stronger assurances.",-1]
+];
+const CampaignFlagFuture={book1Mandate:"Book II opening: endorsement, limited authority or contested mandate will determine the initial diplomatic position. Book II is not yet authored."};
