@@ -157,3 +157,13 @@ button.atlas-ref:hover{background:transparent;color:var(--gold-dark);border:0}bu
   .calendar-cell{padding:6px 2px;gap:3px}
   .calendar-cell svg{flex:none;width:13px;height:13px}
 }
+
+/* One chapter at a time: the selector is shared by GM and player views. */
+.chapter-navigation{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:14px 0 20px}
+.chapter-navigation label{flex:1 1 240px;min-width:0;margin:0}
+.chapter-navigation select{width:100%;max-width:100%}
+.chapter-arrows{display:flex;gap:6px;flex:0 1 auto;max-width:100%}
+.chapter-arrows button{min-width:0;white-space:normal;flex:1 1 auto}
+.chapter-page{min-width:0;max-width:100%}
+.chapter-page>.muted{margin-bottom:6px}
+@media(max-width:600px){.chapter-navigation{gap:7px}.chapter-navigation label,.chapter-arrows{flex:1 1 100%}}

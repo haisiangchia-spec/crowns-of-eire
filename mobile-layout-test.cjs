@@ -23,7 +23,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
         assert.equal(layout.errors,0,label+" calendar cell overflow");
       }
       await check("GM calendar");
-      for(let n=1;n<=5;n++){await page.getByRole("button",{name:"Book "+n,exact:true}).click();await check("GM book "+n)}
+      for(let n=1;n<=5;n++){await page.getByRole("button",{name:"Book "+n,exact:true}).click();await check("GM book "+n);assert.equal(await page.locator(".chapter-page").count(),1)}
       await page.getByRole("button",{name:"Calendar",exact:true}).click();
       await page.getByRole("switch",{name:"Player preview"}).check();
       await check("Player calendar");
