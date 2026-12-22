@@ -131,3 +131,7 @@ At the opening ball, Donnchad appears as Donnchad of Maigh Tuired, an honoured, 
 
 ## v0.37.1 — Guild concentration and fair income
 - Tailtiu brokerage now uses the actual share of active Mide Guild ranks at the negotiation beat. Minor/success/major commissions: no control 0/1/2 GB, minority 1/2/3, majority 2/3/4, dominant (75%+) 2/4/5, full monopoly 3/5/7; failures or decline earn zero. Existing Moot and Éilis consequences remain separate. Recorded past commissions are not recalculated.
+
+## v0.37.2 — Regional personal wares
+- The foreign stalls use one shared region/trader/item/GP/stock table, including the published player preview and HTML handout. Narrative text no longer repeats the catalogue. Resolved market records preserve their stock snapshot.
+- Personal merchandise follows regional equipment traditions: Cymric military longbows and arrows, Marcher crossbows and bolts, imperial segmented and chain armour/gladii, Ulaid pikes, northern axes, Cruachan leather and Pictish herbs and enchanted objects. Purchases retain provenance and use the actual character-sheet base profile; minor artifact effects remain GM-adjudicated.
