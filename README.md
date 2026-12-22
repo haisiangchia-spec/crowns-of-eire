@@ -113,3 +113,7 @@ At the opening ball, Donnchad appears as Donnchad of Maigh Tuired, an honoured, 
 ## v0.35.0 — Tailtiu Games and harvest feud
 
 - Chapter II has a standalone festival with five competitive events, social introductions, a disputed sporting judgement and an insult, followed immediately by an armed-household clash, casualty protection, terms, an optional investigation, harvest judgement and Suibne's surprise claim. Suibne secretly encourages the genuine feud; earned evidence is graded, and his resentment depends on his supporters' actual fate in Chapter I. Cattle and crop raids are the underlying grievance; the harvest hearing addresses restitution and winter security. Games award individual XP and bounded honour/popularity, with separate voluntary companion entries. No additional domain month or artificial sovereign war; unresolved feuds open a Rebellion crisis. The sealed chest remains a discretionary Crown saga source, not a chapter scene in the UI.
+
+## v0.35.1 — Harvest assembly, oath renewal and unpaid dues
+
+- The live roll summons Mide's landholders and all owners/holders of its charters, including independent guests with actual obligations rather than presumed vassalage. Ash Spear's raid losses cause a public 2 GB-equivalent default; Red Shield's assessment is met. Reverse up to 2 GB from already credited Crown harvest income once, not a second levy. The later harvest hearing records actual recovery, instalment, relief or continuing default with honour/RS effects.
