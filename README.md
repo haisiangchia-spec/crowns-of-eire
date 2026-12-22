@@ -142,3 +142,6 @@ At the opening ball, Donnchad appears as Donnchad of Maigh Tuired, an honoured, 
 
 ## v0.37.4 — Tailtiu pitch allocation
 The Voice records a real day-one allocation of the 12 prime pitches and steward instructions before the Moot hearing. Open allocation reduces later positive fair commissions by 1 GB; customary uses the existing rates; Voice-first increases commission by 1 GB but causes guaranteed Moot and Cairbre losses. No new holdings, additional domain action or duplicate treasury payment. Historical completed scenes retain customary rates.
+
+## v0.37.5 — Immediate fair receipts
+The day-one pitch-allocation skill result credits fair GB immediately using its captured Guild rank share and policy. Day-three consignment talks retain trade-route and supply leads but pay no second commission. Older saves with already resolved allocation and no prior recorded fair commission reconcile that result once at the trade beat; already paid historical commissions stay intact.
