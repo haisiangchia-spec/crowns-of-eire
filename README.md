@@ -139,3 +139,6 @@ At the opening ball, Donnchad appears as Donnchad of Maigh Tuired, an honoured, 
 ## v0.37.3 — Éilis’s actual stall request
 - Éilis asks for a visible lawful pitch or shared display and personal help with attracting buyers or organising the wool stall. Record an actual effort before the check. Optional 5 GP from the Voice’s character funds pays for porters and display materials, providing +1 to this check only.
 - GM outcome notes state exact personal RS and Moot loyalty/pressure consequences, including existing monopoly/failed-charter adjustment. No later commercial benefit, ownership or romantic commitment is created.
+
+## v0.37.4 — Tailtiu pitch allocation
+The Voice records a real day-one allocation of the 12 prime pitches and steward instructions before the Moot hearing. Open allocation reduces later positive fair commissions by 1 GB; customary uses the existing rates; Voice-first increases commission by 1 GB but causes guaranteed Moot and Cairbre losses. No new holdings, additional domain action or duplicate treasury payment. Historical completed scenes retain customary rates.
