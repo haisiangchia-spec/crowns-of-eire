@@ -20,6 +20,21 @@ for(let i=0;i<3;i++){let b=CE.newBuild({name:["Crown UI","Voice UI","Flame UI"][
 P.installMide(c,w,st);P.startTransition(c,w,st);P.resume(c,w,st,{rng:()=>15});
 page=campaignPage();assert(!page.includes("PC creation"));assert(!page.includes("Starting offices of Mide"));assert(page.includes("Open current campaign activities"));assert(page.includes("Domain actions"));assert(page.includes("Realm dispatches ("));assert(page.includes("Intelligence reports ("));assert(!page.includes("Seasonal domain turn"));assert(!page.includes("Personal sagas · GM"));assert(!page.includes("Monthly orders and resolution"));assert(!page.includes("Courts</h4>"));
 campaignView="Player";page=campaignPage();assert(!page.includes("Open current campaign activities"));assert(!page.includes("The empty seat"));assert(!page.includes('data-campaign-action="domain-actions"'));assert(!page.includes("Narrative ledger"));
+// Chapter hierarchy: only the current GM beat opens automatically; player receives only released material.
+let chapter=P.current(c),root=chapter.chapter.scenes[0],rawRoot=c.manuscript.books[0].sections[0].chapters[0].scenes[0];
+let chapterHTML=bookChapters(c,w,chapter.book,chapter.chapter.id);
+assert(chapterHTML.includes('data-chronicle-scene="'+rawRoot.id+'" open>'));
+assert(chapterHTML.includes('data-chronicle-beat="'+root.id+'" open>'));
+assert.equal((chapterHTML.match(/data-chronicle-beat="[^"]+" open>/g)||[]).length,1);
+assert.equal((chapterHTML.match(/data-chronicle-scene="[^"]+" open>/g)||[]).length,1);
+assert((chapterHTML.match(/data-chronicle-beat=/g)||[]).length>(chapterHTML.match(/data-chronicle-scene=/g)||[]).length);
+let copy=D.copy(c),trial=D.copy(w);P.unlockActivity(copy,trial,root.id,"intro");P.unlockActivity(copy,trial,root.id,"challenge");
+let playerHTML=campaignPlayer(copy,trial,chapter.book,chapter.chapter.id);
+assert(playerHTML.includes('data-chronicle-scene="'+root.id+'" open>'));assert(playerHTML.includes('data-chronicle-beat="'+root.id+'-1" open>'));
+assert.equal((playerHTML.match(/data-chronicle-beat=/g)||[]).length,1);
+assert(!playerHTML.includes("Hidden · GM notes"));assert(!playerHTML.includes("campaign-roll-"));
+let preview=bookChapters(c,w,c.manuscript.books[0],c.manuscript.books[0].sections[0].chapters[1].id);
+assert(!/data-chronicle-(scene|beat)="[^"]+" open>/.test(preview));
 campaignView="GM";let next=P.nextScene(c);while(next&&c.scenes[next.id]?.status==="Revealed"){P.resolve(c,w,st,next.id,P.story(c,next).outcomes[0].id,{actor:0,confirmed:true,override:true,note:"UI test"});next=P.nextScene(c)}if(!next)P.finishChapter(c,w,st);P.startTransition(c,w,st);let r=P.resume(c,w,st,{rng:()=>15});assert.equal(r.paused,"orders");assert.equal(w.tick,4);page=campaignPage();assert(page.includes("Confirm orders &amp; unlock next month")||page.includes("Confirm orders & unlock next month"));assert(page.includes("Opportunities"));assert.equal((page.match(/data-campaign-action="domain-actions"/g)||[]).length,3);assert.equal((page.match(/data-campaign-action="domain-opportunities"/g)||[]).length,3);
 campaignCalendarTick=0;page=campaignPage();assert(!page.includes("Confirm orders &amp; unlock next month")&&!page.includes("Confirm orders & unlock next month"));assert(!page.includes('id="campaign-transition-confirm"'));assert(!page.includes('data-campaign-action="domain-actions"'));assert(page.includes("Return to current month"));assert(page.includes("Realm dispatches ("));
 campaignCalendarTick=8;page=campaignPage();assert(page.includes("This month has not been unlocked."));assert(!page.includes('data-campaign-action="domain-actions"'));assert(!page.includes('id="campaign-transition-confirm"'));assert(P.validate(c,w));assert(D.validate(w,atlas));

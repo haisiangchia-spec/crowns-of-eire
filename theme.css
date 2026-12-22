@@ -169,3 +169,14 @@ button.atlas-ref:hover{background:transparent;color:var(--gold-dark);border:0}bu
 .chapter-page{min-width:0;max-width:100%}
 .chapter-page>.muted{margin-bottom:6px}
 @media(max-width:600px){.chapter-navigation{gap:7px}.chapter-navigation label,.chapter-arrows{flex:1 1 100%}}
+
+/* Chapter scene and beat accordions share the Chronicle's native disclosure pattern. */
+.chapter-page .chronicle-scene{padding:0 16px;margin:12px 0;background:var(--card)}
+.chapter-page .chronicle-beat{padding:0 12px;margin:8px 0;background:var(--paper)}
+.chapter-page .chronicle-scene>summary{font-size:1.05rem}
+.chapter-page .chronicle-beat>summary{font-size:.95rem;padding:12px 0}
+.chapter-accordion-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.chapter-accordion-status{flex:none;margin:0}
+.chapter-accordion-body{min-width:0;padding:0 0 10px}
+.chapter-accordion-body .campaign-outcome{min-width:0}
+@media(max-width:600px){.chapter-page .chronicle-scene{padding:0 8px}.chapter-page .chronicle-beat{padding:0 7px}.chapter-page .chronicle-scene>summary,.chapter-page .chronicle-beat>summary{gap:6px}.chapter-accordion-status{font-size:.68rem;padding:3px 5px}}
