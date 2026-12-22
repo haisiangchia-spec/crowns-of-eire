@@ -109,3 +109,7 @@ At the opening ball, Donnchad appears as Donnchad of Maigh Tuired, an honoured, 
 ## v0.34.1 — Administrative oath and sacred investiture
 
 - Fintan records civil appointments and obligations on Day 1; on Day 2, Brénainn officiates the actual divine investiture at Tara after witness attestation. Completion and deferral retain the existing oathClosure flag and starting allocations: this scripted starting rite requires no extra domain action or bloodline transfer. Deferral is recorded for later GM adjudication; no automatic RP penalty is imposed. Existing save presentation updates without replaying resolved outcomes.
+
+## v0.35.0 — Tailtiu Games and harvest feud
+
+- Chapter II has a standalone festival with five competitive events, social introductions, a disputed sporting judgement and an insult, followed immediately by an armed-household clash, casualty protection, terms, an optional investigation, harvest judgement and Suibne's surprise claim. Suibne secretly encourages the genuine feud; earned evidence is graded, and his resentment depends on his supporters' actual fate in Chapter I. Cattle and crop raids are the underlying grievance; the harvest hearing addresses restitution and winter security. Games award individual XP and bounded honour/popularity, with separate voluntary companion entries. No additional domain month or artificial sovereign war; unresolved feuds open a Rebellion crisis. The sealed chest remains a discretionary Crown saga source, not a chapter scene in the UI.
