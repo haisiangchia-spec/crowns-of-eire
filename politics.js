@@ -27,7 +27,7 @@ w.politicsEdition=1;sync(w);return w}
 function sync(w){if(!w.politicsEdition)return;for(let d of w.domains){let p=person(w,d.regentPerson);if(p){p.name=d.regent;p.blood=d.blood;p.lineage=d.lineage||"";p.faith=d.faith||p.faith;p.class=d.regentClass||p.class;p.level=d.regentLevel||p.level} }
 for(let h of w.holdings){let d=D.domain(w,h.owner);if(!d?.regentPerson)continue;let holder=person(w,h.holder);if(!holder||holder.domain!==d.id){h.holder=d.offices?.[h.type]||d.regentPerson;h.holdingOwner=d.id}h.holdingOwner=d.id}
 for(let p of w.provinces){let d=D.domain(w,p.owner);if(!d?.regentPerson){delete p.governor;continue}if(person(w,p.governor)?.domain!==d.id)p.governor=p.id===d.seat?d.regentPerson:d.offices.Law}}
-function validate(w){if(!w.politicsEdition)return true;if(!validateDynasty(w))return false;if(typeof CourtPersonnel!=="undefined"&&!CourtPersonnel.validate(w))return false;if(!Array.isArray(w.people)||!Array.isArray(w.factions)||!Array.isArray(w.personalTies)||!Array.isArray(w.politicalHistory))return false;let ids=w.people.map(p=>p.id);return new Set(ids).size===ids.length&&w.people.every(p=>D.domain(w,p.domain)&&typeof p.name==="string"&&["Active","Imprisoned","Missing","Dead","Defected"].includes(p.status)&&Number.isInteger(p.blood)&&p.blood>=0&&p.blood<=20&&(!p.sheet||typeof CharacterEngine!=="undefined"&&CharacterEngine.validateSheet(p.sheet))&&p.skills&&Object.values(p.skills).every(n=>Number.isInteger(n)))&&w.domains.every(d=>!d.regentPerson||person(w,d.regentPerson)?.domain===d.id&&(!d.heirPerson||person(w,d.heirPerson)?.domain===d.id)&&(!d.lieutenant||person(w,d.lieutenant)?.domain===d.id)&&Object.values(d.offices||{}).every(i=>person(w,i)?.domain===d.id))&&w.holdings.every(h=>!D.domain(w,h.owner)?.regentPerson||person(w,h.holder)?.domain===h.owner)&&w.personalTies.every(t=>person(w,t.a)&&person(w,t.b)&&t.a!==t.b)&&w.factions.every(f=>D.domain(w,f.domain)&&(person(w,f.leader)?.domain===f.domain||D.domain(w,person(w,f.leader)?.domain)?.parentRealm===f.domain)&&Number.isInteger(f.loyalty)&&f.loyalty>=0&&f.loyalty<=4&&Number.isInteger(f.pressure)&&f.pressure>=0&&f.pressure<=4)}
+function validate(w){if(!w.politicsEdition)return true;if(!validateDynasty(w)||!Reputation.validate(w))return false;if(typeof CourtPersonnel!=="undefined"&&!CourtPersonnel.validate(w))return false;if(!Array.isArray(w.people)||!Array.isArray(w.factions)||!Array.isArray(w.personalTies)||!Array.isArray(w.politicalHistory))return false;let ids=w.people.map(p=>p.id);return new Set(ids).size===ids.length&&w.people.every(p=>D.domain(w,p.domain)&&typeof p.name==="string"&&["Active","Imprisoned","Missing","Dead","Defected"].includes(p.status)&&Number.isInteger(p.blood)&&p.blood>=0&&p.blood<=20&&(!p.sheet||typeof CharacterEngine!=="undefined"&&CharacterEngine.validateSheet(p.sheet))&&p.skills&&Object.values(p.skills).every(n=>Number.isInteger(n)))&&w.domains.every(d=>!d.regentPerson||person(w,d.regentPerson)?.domain===d.id&&(!d.heirPerson||person(w,d.heirPerson)?.domain===d.id)&&(!d.lieutenant||person(w,d.lieutenant)?.domain===d.id)&&Object.values(d.offices||{}).every(i=>person(w,i)?.domain===d.id))&&w.holdings.every(h=>!D.domain(w,h.owner)?.regentPerson||person(w,h.holder)?.domain===h.owner)&&w.personalTies.every(t=>person(w,t.a)&&person(w,t.b)&&t.a!==t.b)&&w.factions.every(f=>D.domain(w,f.domain)&&(person(w,f.leader)?.domain===f.domain||D.domain(w,person(w,f.leader)?.domain)?.parentRealm===f.domain)&&Number.isInteger(f.loyalty)&&f.loyalty>=0&&f.loyalty<=4&&Number.isInteger(f.pressure)&&f.pressure>=0&&f.pressure<=4)}
 function note(w,s){w.politicalHistory.unshift({tick:w.tick,text:s});w.politicalHistory=w.politicalHistory.slice(0,300);D.report(w,s)}
 function skill(w,q){if(q.kind==="Seasonal petition"&&domainSkills.includes(q.domainSkill))return q.domainSkill;let h=D.get(w.holdings,q.holding);if(q.kind.includes("trade")||q.kind==="Finance"||q.kind==="Diplomacy"&&["Supply contract","Cancel supply"].includes(q.choice))return "Guild";if(q.kind.includes("ritual")||q.kind.includes("ley line"))return q.channel==="Temple"?"Temple":"Source";if(["Diplomacy","Agitate","Improve loyalty","Ceremony / investiture","Espionage"].includes(q.kind))return "Diplomacy";if(["Muster / train","Move troops","Occupy province","Fortify / relieve siege"].includes(q.kind))return "War";if(h||q.kind==="Create holding")return h?.type||q.type||"Law";return "Law"}
 function officers(w,d,q){if(!d.regentPerson)return [];let k=skill(w,q),r=person(w,d.regentPerson),court=D.courtKinds.includes(q.kind),choices=[r];if(court||!D.characterKinds.includes(q.kind)&&q.kind!=="Cast realm ritual"&&q.kind!=="Ceremony / investiture")choices.push(person(w,d.lieutenant),...Object.values(d.offices||{}).map(i=>person(w,i)),...people(w,d).filter(p=>["captain","champion"].includes(p.role)&&k==="War"),...w.holdings.filter(h=>h.owner===d.id&&(q.holding===h.id||q.province===h.province&&h.type===k)).map(h=>person(w,h.holder)));return [...new Set(choices)].filter(p=>active(p)&&!p.independent&&!p.courtDeparted)}
@@ -73,9 +73,9 @@ function warCaptain(w,b,u){let p=all(w).find(p=>p.name===u.commander);if(!active
 
 function bindOrder(w,q){let d=D.domain(w,q.owner);if(!d?.regentPerson)return;let eligible=officers(w,d,q);if(q.officer==="auto"){q.autoOfficer=true;q.officer=choose(w,d,q)?.id||"";}if(q.officer) {if(!eligible.some(p=>p.id===q.officer))fail("The named officer is unavailable or ineligible.");} else if(!active(person(w,d.regentPerson))){if(q.slot==="Court"&&eligible.length)q.officer=choose(w,d,q).id;else fail("Regency vacant: appoint a recognised successor before this action.");}if(q.slot==="Standard"&&!active(person(w,d.regentPerson)))fail("Standard action requires an active regent.");if((D.characterKinds.includes(q.kind)||q.kind==="Cast realm ritual"||q.kind==="Ceremony / investiture")&&q.officer&&q.officer!==d.regentPerson)fail("This action requires the regent personally.");if(q.kind==="Cast realm ritual"||D.characterKinds.includes(q.kind)||q.kind==="Ceremony / investiture")q.actor=d.regentPerson}
 function checkOrder(w,q){let d=D.domain(w,q.owner);if(!d?.regentPerson)return;if(q.actor&&q.actor!==d.regentPerson)fail("The original regent no longer holds office.");if(q.officer&&!officers(w,d,q).some(p=>p.id===q.officer))fail("Named officer no longer available.");if(!active(person(w,d.regentPerson))&&(!q.officer||q.slot!=="Court"||!D.courtKinds.includes(q.kind)))fail("Regency vacant; no eligible court officer.")}
-function modifier(w,d,q){if(!d.regentPerson)return q.mod||0;let k=skill(w,q),p=person(w,q.officer);if(q.kind==="Research realm ritual"&&!p)p=person(w,q.actor||d.regentPerson);let m=p?.sheet?actionSkill(w,p,q):q.kind==="Research realm ritual"?d.caster.skill:p?p.skills[k]??q.mod??0:q.mod||0;let f=factions(w,d).filter(f=>f.interest===k&&active(person(w,f.leader)));if(f.some(f=>f.loyalty<=1))m--;else if(f.some(f=>f.loyalty===4))m++;if(q.kind==="Diplomacy"&&q.other){let ties=w.personalTies.filter(t=>{let a=person(w,t.a),b=person(w,t.b);return active(a)&&active(b)&&[a.domain,b.domain].includes(d.id)&&[a.domain,b.domain].includes(q.other)&&a.domain!==b.domain});m+=clamp(ties.reduce((s,t)=>s+t.bonus,0),-1,1)}return m}
+function modifier(w,d,q){if(!d.regentPerson)return q.mod||0;let k=skill(w,q),p=person(w,q.officer);if(q.kind==="Research realm ritual"&&!p)p=person(w,q.actor||d.regentPerson);let m=p?.sheet?actionSkill(w,p,q):q.kind==="Research realm ritual"?d.caster.skill:p?p.skills[k]??q.mod??0:q.mod||0;let f=factions(w,d).filter(f=>f.interest===k&&active(person(w,f.leader)));if(f.some(f=>f.loyalty<=1))m--;else if(f.some(f=>f.loyalty===4))m++;if(q.kind==="Diplomacy"&&q.other){let ties=w.personalTies.filter(t=>{let a=person(w,t.a),b=person(w,t.b);return active(a)&&active(b)&&[a.domain,b.domain].includes(d.id)&&[a.domain,b.domain].includes(q.other)&&a.domain!==b.domain});let contact=Reputation.domainContact(w,d,q),actor=p||person(w,d.regentPerson);if(!w.personalRS?.some(r=>r.from===contact?.id&&r.to===actor?.id))m+=clamp(ties.reduce((s,t)=>s+t.bonus,0),-1,1)}return m+clamp(Reputation.domainMods(w,d,q).reduce((sum,r)=>sum+r.value,0),-3,3)}
 function score(w,d,q){let k=skill(w,q);return (typeof NPCProfiles!=="undefined"?NPCProfiles.policy(w,d,q):0)+factions(w,d).filter(f=>f.loyalty<=2&&f.pressure>=1&&f.interest===k).reduce((s,f)=>s+Math.min(2,f.pressure),0)+(q.kind==="Improve loyalty"&&factions(w,d).some(f=>f.loyalty<=1)?3:0)}
-function afterAction(w,d,q,p,result){if(!d.regentPerson)return;sync(w);if(!result.ok)return;
+function afterAction(w,d,q,p,result){if(!d.regentPerson)return;sync(w);Reputation.domainComplete(w,d,q,p,result);if(!result.ok)return;
 if(q.kind==="Improve loyalty"&&p&&(p.loyalty[d.id]??0)>=2)for(let r of (w.politicalCrises||[]).filter(r=>r.owner===d.id&&r.province===p.id&&r.type==="Rebellion"&&openCrisis(r)))resolveCrisis(w,r,"Major success","The court resolved the local grievances through a lawful domain action.");
 if(typeof DomainNPC!=="undefined"){let other=q.other|| (q.kind==="Contest holding"?D.get(w.holdings,q.holding)?.owner:q.kind==="Create trade route"?D.get(w.holdings,q.secondHolding)?.owner:null);if(other&&other!==d.id&&D.domain(w,other)){let delta=q.kind==="Contest holding"?-1:q.kind==="Create trade route"||q.kind==="Diplomacy"&&["Alliance","Peace","Passage"].includes(q.choice)?1:0;if(delta){DomainNPC.shiftRS(w,other,d.id,delta,q.kind+" resolved");if(delta>0)DomainNPC.shiftRS(w,d.id,other,delta,q.kind+" resolved");}}}
 for(let f of factions(w,d)){if(q.kind==="Improve loyalty"&&p?.owner===d.id&&f.base===p.id){f.loyalty=clamp(f.loyalty+1,0,4);f.pressure=Math.max(0,f.pressure-1)}if(q.kind==="Decree"&&p?.id===f.base&&f.interest==="Guild"){if(q.choice==="Heavy"){f.loyalty=Math.max(0,f.loyalty-1);f.pressure=clamp(f.pressure+1,0,4)}else if(q.choice==="Light")f.loyalty=Math.min(4,f.loyalty+1)}}}
@@ -161,4 +161,128 @@ function monthCrises(w,rng,protectedNPC=()=>false){
 function validateDynasty(w){return (!w.politicalCrises||Array.isArray(w.politicalCrises)&&new Set(w.politicalCrises.map(r=>r.id)).size===w.politicalCrises.length&&w.politicalCrises.every(r=>D.domain(w,r.owner)&&(!r.person||person(w,r.person))&&(!r.attacker||person(w,r.attacker))&&(!r.province||D.province(w,r.province))&&["Open","Escalated","Review","Resolved","Failed"].includes(r.status)&&Number.isInteger(r.due)))&&(!w.mortalityReviews||Array.isArray(w.mortalityReviews)&&w.mortalityReviews.every(r=>person(w,r.person)&&["Pending","Confirmed","Deferred"].includes(r.status)))}
 function adjustFaction(w,id,loyalty,pressure){let f=D.get(w.factions,id);if(!f||!Number.isInteger(loyalty)||loyalty<0||loyalty>4||!Number.isInteger(pressure)||pressure<0||pressure>4)fail("Faction ratings must be 0–4.");f.loyalty=loyalty;f.pressure=pressure;note(w,f.name+" · loyalty "+loyalty+", pressure "+pressure+".")}
 return {install,sync,validate,ageOf,adult,annual,confirmMortality,reviews,crises,openCrisis,createCrisis,resolveCrisis,monthCrises,successionMonth,dynastyCandidates,recognise,usurpBlood,person,people,factions,active,roleNames,domainSkills,officeTitle,appointLieutenant,recruitCourt,skill,officers,choose,bindOrder,checkOrder,modifier,score,actionSkill,realmFeat,realmReroll,warCaptain,afterAction,seasonal,appoint,appointOffice,setStatus,succeed,designation,adjustFaction};
+})();
+
+// Personal reputation is distinct from court RS, faction loyalty and formal claims.
+// All callers use the political person record, including linked player characters.
+const Reputation=(()=>{
+const D=DomainEngine,P=Politics,clamp=n=>Math.max(-5,Math.min(5,n));
+const labels={honour:"Honour",popularity:"Popularity"};
+const score=(p,k)=>clamp(Number(p?.reputation?.[k])||0);
+const band=n=>Math.abs(n)<2?0:Math.sign(n)*(Math.abs(n)>=4?2:1);
+const mod=(p,k)=>band(score(p,k));
+function change(w,p,k,delta,reason,{key=""}={}){
+ if(!P.active(p)||!Object.hasOwn(labels,k)||!Number.isInteger(delta)||!delta||!reason?.trim())return null;
+ let history=w.reputationHistory??=[];
+ if(key&&history.some(x=>x.key===key&&x.person===p.id&&x.kind===k))return null;
+ let before=score(p,k),after=clamp(before+delta);
+ p.reputation??={honour:0,popularity:0};p.reputation[k]=after;
+ let row={person:p.id,kind:k,before,after,delta:after-before,reason,tick:w.tick,key};
+ history.unshift(row);if(after!==before)D.report(w,p.name+" · "+labels[k]+" "+before+" → "+after+" · "+reason);
+ return row;
+}
+function rsChange(w,contact,actor,delta,reason){
+ if(!P.active(contact)||!P.active(actor)||contact.id===actor.id||!delta)return null;
+ let before=DomainNPC.personalRS(w,contact.id,actor.id),after=clamp(before+delta);
+ if(before===after)return null;
+ DomainNPC.setPersonalRS(w,contact.id,actor.id,after,reason);
+ return {person:contact.id,target:actor.id,kind:"rs",before,after,delta:after-before,reason,tick:w.tick};
+}
+const group=(s)=>new Set(s.split(/\s+/).filter(Boolean));
+// Reviewed public hearings, civic protection, adjudication and pledges. Private
+// inquiries, technical research, consent-only votes and tactical beats earn no
+// standing by themselves. Existing banquet/contest awards remain authoritative.
+const honour=group("s101-objection s105-fair-fraud s105-mark s106-terms s106 s105 s108 s112 s113 s118 s119 s124 s202 s205 s207 s213 s217 s218 s219 s224 s301 s302 s305 s307 s310 s313 s319 s322 s323 s324 s401 s402 s404 s405 s408 s413 s414 s422 s423 s424 s501 s504 s505 s507 s510 s513 s517 s522 s523");
+const popularity=group("s105-fair-access s106-feud s106-sanctuary s110 s115 s203 s214 s320 s417 s508 s521");
+const publicChoices=group("s107 s114 s116 s122 s123 s201 s206 s208 s212 s220 s220-p2 s223 s303 s309 s316 s407 s416 s502 s514 s516 s519 s524");
+const direct=group("s101-objection s105 s117 s118 s119 s120 s122 s202 s203 s204 s205 s206 s207 s208 s210 s212 s213 s214 s216 s217 s218 s219 s220 s220-p2 s222 s223 s224 s302 s303 s305 s306 s309 s310 s312 s312-p2 s313 s315 s318 s319 s320 s321 s321-p2 s321-p3 s403 s404 s405 s406 s406-p2 s408 s409 s410 s412 s413 s414 s415 s417 s418 s418-p2 s421 s504 s505 s508 s510 s513 s517 s519 s524");
+const ratify=s=>/^s50[369](?:-p\d+)?$|^s512(?:-p\d+)?$/.test(s.id);
+function category(s){return honour.has(s.id)?"honour":popularity.has(s.id)?"popularity":publicChoices.has(s.id)||ratify(s)||direct.has(s.id)?"honour": s.ballBeat?.kind==="talk"?"honour":s.id==="s105-fair-trade"?"honour":s.tailtiu?.guest&&s.id!=="s105-family"?"popularity":null}
+function contact(w,s,r){
+ if(s.id==="s105-family")return null;if(s.ratification){let ruler=P.person(w,w.domains.find(d=>d.atlasCode===s.ratification)?.regentPerson);return P.active(ruler)?ruler:null;}
+ if(s.id==="s105-fair-trade"&&r?.commercePlan?.merchant)return P.active(P.person(w,r.commercePlan.merchant))?P.person(w,r.commercePlan.merchant):null;let name=s.ballBeat?.guest||s.tailtiu?.guest||(direct.has(s.id)||ratify(s)?s.npcs?.[0]:null);
+ if(!name||r?.unavailableCast?.includes(name))return null;
+ return w.people?.find(p=>(p.id===name||p.name===name)&&P.active(p))||null;
+}
+function sceneMods(w,s,r,p,skill){
+ let k=s.ballBeat?.kind==="performance"?(["History","Religion","Athletics"].includes(skill)?"honour":"popularity"):category(s),n=contact(w,s,r),out=[];
+ // Insight observes a person: existing affinity is not evidence of a secret.
+ if(!P.active(p)||s.challenge.kind!=="check"||!k||(!["Persuasion","Deception","Intimidation","Performance","History","Religion"].includes(skill)))return out;
+ if(!["s101-ball-fine","s101-ball-donnchad","s101-ball-coast","s105-friends","s105-fair-friends"].includes(s.id)&&s.npcs?.some(name=>w.people?.some(n=>P.active(n)&&(n.id===name||n.name===name)&&!r?.unavailableCast?.includes(name)))){let value=mod(p,k);if(value)out.push({label:labels[k]+" · known audience",value});}
+ if(n&&n.id!==p.id&&["Persuasion","Deception","Intimidation","Performance"].includes(skill)){let value=band(DomainNPC.personalRS(w,n.id,p.id));if(value)out.push({label:"Personal RS · "+n.name,value});}
+ return out;
+}
+const gradeOf=o=>o.when&&o.when!=="any"?o.when:o.id.replace(/^graded-/,"");
+function forecast(s,o){
+ let g=gradeOf(o),k=honour.has(s.id)?"honour":popularity.has(s.id)?"popularity":null,parts=[];
+ if(s.id==="s101"||s.id==="s101-voice"||s.id==="s101-flame"){if(g==="strong")parts.push("Honour +1 for the sworn public oath.");}
+ else if(s.id==="s101-p2"){if(g==="open"||g==="refuse")parts.push("Popularity "+(g==="open"?"+1":"−1")+" for the announced fair policy.");}
+ else if(s.id==="s103-price"&&g==="strong")parts.push("Honour +1 for actual witness protection; secret harm is not public reputation.");
+ else if(s.id==="s103-closure"&&g==="strong")parts.push("All three invested heroes: Honour +1.");
+ else if(s.id==="s105-levy"){if(g==="strong")parts.push("Honour +1 for a fair hearing.");else if(g==="failure")parts.push("Popularity −1 for public censure.");}
+ else if(s.id==="s105-fair-access")parts.push("Popularity −1 for Voice-first allocation; +1 for a successful open allocation; otherwise a major failure can cost −1.");
+ else if(s.id==="s105-insult"){if(g==="strong"||g==="failure")parts.push("Honour "+(g==="strong"?"+1":"−1")+" for the response to the public insult.");}
+ else if(s.id==="s106-levy"){if(g==="strong"||g==="relief")parts.push("Honour +1"+(g==="relief"?", Popularity +1 for proven hardship remission.":"."));}
+ else if(k){let d=g==="strong"?(s.challenge.kind==="battle"?"+1":"+2"):g==="success"?"+1":g==="major-failure"?"−1":"";if(d)parts.push(labels[k]+" "+d+" for the public outcome.");}
+ else if(publicChoices.has(s.id)&&g==="strong")parts.push((s.id==="s123"?"Popularity":"Honour")+" +1 for the actual public undertaking.");
+ if(!s.ballBeat&&!s.tailtiu&&!s.warBeat&&!s.saga&&s.id!=="s101-objection"&&s.id!=="s101-p2"&&(direct.has(s.id)||ratify(s))){let d=g==="strong"?"+2":g==="success"?"+1":s.challenge.kind==="check"&&g==="major-failure"?"−2":s.challenge.kind==="check"&&g==="failure"?"−1":"";if(d)parts.push("Personal RS "+d+" from "+(s.ratification?"the current recognised regent":s.npcs?.[0]||"the named counterpart")+" toward the acting hero, only if present.");}
+ return parts.join(" ");
+}
+function sceneComplete(c,w,st,s,r,o){
+ if(c.manuscript.id!=="crowns-of-eire"||r.reputationChanges)return;
+ let p=P.person(w,st.characters[r.actor]?.officePerson),g=gradeOf(o),rows=[],reason=s.title+" · "+o.label;
+ const gain=(who,k,delta)=>{let x=change(w,who,k,delta,reason,{key:"scene:"+s.id});if(x)rows.push(x)};
+ let positive=["strong","success"].includes(g),negative=g==="major-failure";
+ if(s.id==="s101"||s.id==="s101-voice"||s.id==="s101-flame"){if(g==="strong")gain(p,"honour",1);}
+ else if(s.id==="s101-p2"){if(g==="open")gain(p,"popularity",1);else if(g==="refuse")gain(p,"popularity",-1);}
+ else if(s.id==="s103-price"){if(g==="strong")gain(p,"honour",1); /* secret killings do not create public reputation */}
+ else if(s.id==="s103-closure"){if(g==="strong")for(let pc of st.characters)gain(P.person(w,pc.officePerson),"honour",1);}
+ else if(s.id==="s105-levy"){if(g==="strong")gain(p,"honour",1);else if(g==="failure")gain(p,"popularity",-1);}
+ else if(s.id==="s105-fair-access"){let policy=r.fairAllocation?.policy;if(policy==="priority")gain(p,"popularity",-1);else if(positive&&policy==="open")gain(p,"popularity",1);else if(negative)gain(p,"popularity",-1);}
+ else if(s.id==="s105-insult"){if(g==="strong")gain(p,"honour",1);else if(g==="failure")gain(p,"honour",-1);}
+ else if(s.id==="s106-levy"){if(g==="strong"||g==="relief")gain(p,"honour",1);if(g==="relief")gain(p,"popularity",1);}
+ else if(honour.has(s.id)||popularity.has(s.id)){let k=honour.has(s.id)?"honour":"popularity";if(positive)gain(p,k,s.challenge.kind==="battle"?1:g==="strong"?2:1);else if(negative)gain(p,k,-1);}
+ else if(publicChoices.has(s.id)&&g==="strong")gain(p,s.id==="s123"?"popularity":"honour",1);
+ // The existing ChapterOne, war and saga handlers own their personal RS shifts.
+ if(!s.ballBeat&&!s.tailtiu&&!s.warBeat&&!s.saga&&s.id!=="s101-objection"&&s.id!=="s101-p2"&&(direct.has(s.id)||ratify(s))){
+  let n=contact(w,s,r),delta=positive?(g==="strong"?2:1):negative?-2:g==="failure"&&s.challenge.kind==="check"?-1:0;
+  // Refusal to accept a proposal or personal bond is not an offence.
+  if(s.challenge.kind==="choice"&&g!=="strong")delta=0;
+  let x=rsChange(w,n,p,delta,reason);if(x)rows.push(x);
+ }
+ r.reputationChanges=rows;
+}
+function domainContact(w,d,q){
+ let route=q.kind==="Create trade route"?D.get(w.routes,q.target):q.kind==="Contest trade route"?D.get(w.routes,q.target):null,tradeOwner=(route?.owners||[D.get(w.holdings,q.holding)?.owner,D.get(w.holdings,q.secondHolding)?.owner]).find(x=>x&&x!==d.id);let other=D.domain(w,q.other)|| (q.kind==="Contest holding"?D.domain(w,D.get(w.holdings,q.holding)?.owner):["Create trade route","Contest trade route"].includes(q.kind)?D.domain(w,tradeOwner):null);
+ return other&&other.id!==d.id?P.person(w,other.regentPerson):null;
+}
+function domainKind(q){if(q.kind==="Seasonal petition"&&q.reputationAudience)return q.reputationAudience;if(["Improve loyalty","Agitate"].includes(q.kind))return "popularity";if(q.kind==="Diplomacy"&&q.choice!=="Cancel supply"||q.kind==="Ceremony / investiture"||q.kind==="Create trade route")return "honour";return null}
+function domainMods(w,d,q){
+ let p=P.person(w,q.officer)||P.person(w,d.regentPerson),k=domainKind(q),n=domainContact(w,d,q),out=[];
+ if(k&&P.active(p)){let value=mod(p,k);if(value)out.push({label:labels[k],value});}
+ // Only explicit directional RS supersedes an already counted dynastic tie.
+ if(n&&p&&["Diplomacy","Create trade route","Ceremony / investiture"].includes(q.kind)&&w.personalRS?.some(r=>r.from===n.id&&r.to===p.id)){
+ let value=band(DomainNPC.personalRS(w,n.id,p.id));if(value)out.push({label:"Personal RS · "+n.name,value});
+ }
+ return out;
+}
+function domainComplete(w,d,q,province,result){
+ let p=P.person(w,q.officer)||P.person(w,d.regentPerson),n=domainContact(w,d,q),k=domainKind(q),delta=0;
+ if(!P.active(p))return;
+ let reason=q.kind+(q.choice?" · "+q.choice:""),key="domain:"+w.season+":"+q.kind;
+ if(result.ok){
+  if(q.kind==="Decree"&&["Heavy","Light"].includes(q.choice)){k="popularity";delta=q.choice==="Light"?1:-1;}
+  else if(q.kind==="Improve loyalty"||q.kind==="Ceremony / investiture")delta=1;else if(q.kind==="Rule province"&&result.total-result.dc>=5){k="popularity";delta=1;}
+  else if(q.kind==="Diplomacy"&&["Peace","Alliance","Passage"].includes(q.choice))delta=1;
+  if(delta)change(w,p,k,delta,reason,{key});
+  if(q.kind==="Contest holding"||q.kind==="Contest trade route"||q.kind==="Occupy province"||q.kind==="Agitate"&&q.choice==="Decrease"){
+   n=n||P.person(w,D.domain(w,province?.owner)?.regentPerson);rsChange(w,n,p,-1,reason);
+  }else if(n&&["Diplomacy","Create trade route","Ceremony / investiture","Finance"].includes(q.kind)&&q.choice!=="Cancel supply")rsChange(w,n,p,1,reason);
+ }else if(k&&Number.isFinite(result.total)&&result.total-result.dc<=-10){
+  if(q.kind==="Improve loyalty")change(w,p,"popularity",-1,reason,{key});
+  if(q.kind==="Diplomacy")rsChange(w,n,p,-1,reason);
+ }
+}
+function validate(w){return (w.people||[]).every(p=>!p.reputation||["honour","popularity"].every(k=>p.reputation[k]===undefined||Number.isInteger(p.reputation[k])&&Math.abs(p.reputation[k])<=5))&&(!w.reputationHistory||Array.isArray(w.reputationHistory)&&w.reputationHistory.every(r=>P.person(w,r.person)&&Object.hasOwn(labels,r.kind)&&Number.isInteger(r.before)&&Number.isInteger(r.after)&&Math.abs(r.before)<=5&&Math.abs(r.after)<=5&&r.delta===r.after-r.before&&typeof r.reason==="string"));}
+return {labels,score,band,mod,change,rsChange,category,contact,sceneMods,sceneComplete,forecast,domainKind,domainContact,domainMods,domainComplete,validate};
 })();

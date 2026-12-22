@@ -1,0 +1,33 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+let seed=577;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const math=Object.create(Math);math.random=rand;
+const ctx=vm.createContext({console,assert,failureRun:process.env.EIRE_FAIL==="1",auditRun:process.env.EIRE_AUDIT==="1",fullRun:process.env.EIRE_FULL==="1",sealRun:process.env.EIRE_SEAL==="1",localStorage:{getItem(){return null},setItem(){}},Math:math});
+for(const file of ['index.html','domain-engine.js','domain-npc.js','heritage.js','atlas-world.js','politics-data.js','politics.js','domain-ui.js','heritage-ui.js','politics-ui.js','atlas-ui.js','gazetteer-data.js','gazetteer.js','atlas-links.js','gazetteer-ui.js','character-data.js','character-engine.js','npc-profiles.js','character-ui.js','campaign-data.js','book-two-data.js','book-three-data.js','book-four-data.js','book-five-data.js','court-personnel.js','campaign-war.js','campaign-dungeons.js','strategic-campaign.js','seasonal-campaign.js','campaign-calendar.js','campaign-engine.js','campaign-revision.js','chapter-one.js','domain-opportunities.js','opportunity-ui.js','campaign-ui.js']){let s=fs.readFileSync(__dirname+'/'+file,'utf8');if(file.endsWith('.html'))s=s.split('<script>')[1].split('</script>')[0];vm.runInContext(s,ctx,{filename:file})}
+vm.runInContext(`
+const assert=globalThis.assert,D=DomainEngine,P=Politics,R=Reputation,N=DomainNPC,C=CampaignEngine;
+let st=defaultState(),w=st.domainWorld=AtlasWorld.create(atlas);
+for(let i=0;i<3;i++){let b=CE.newBuild({name:["Reputation Crown","Reputation Voice","Reputation Flame"][i],class:["Fighter","Bard","Druid"][i],level:1,blood:5,lineage:["Lugh","Manannán","Dagda"][i]});st.characters[i]={...st.characters[i],...b,sheet:CE.initSheet(b)}}
+let c=st.campaign=C.create(CampaignData);C.installMide(c,w,st);let crown=C.byCode(w,"mide"),hero=P.person(w,st.characters[0].officePerson),voice=P.person(w,st.characters[1].officePerson),brega=C.byCode(w,"brega"),flann=P.person(w,brega.regentPerson);
+assert.deepEqual([-5,-4,-3,-2,-1,0,1,2,3,4,5].map(R.band),[-2,-2,-1,-1,0,0,0,1,1,2,2]);
+assert.equal(R.score(hero,"honour"),0);R.change(w,hero,"honour",4,"Test oath");assert.equal(R.mod(hero,"honour"),2);
+R.change(w,hero,"honour",5,"Test cap");assert.equal(R.score(hero,"honour"),5);R.change(w,hero,"honour",-1,"Test duplicate",{key:"one"});R.change(w,hero,"honour",-1,"Test duplicate",{key:"one"});assert.equal(R.score(hero,"honour"),4);
+let q={kind:"Diplomacy",owner:brega.id,other:crown.id,officer:flann.id,choice:"Passage",consent:true};
+let before=P.modifier(w,brega,q);R.change(w,flann,"honour",4,"Known standing");N.setPersonalRS(w,hero.id,flann.id,4,"Known diplomat");let after=P.modifier(w,brega,q);assert(after>before);assert.equal(R.domainMods(w,brega,q).length,2);
+let old=N.personalRS(w,hero.id,flann.id);D.resolve(w,q,()=>20);assert.equal(N.personalRS(w,hero.id,flann.id),Math.min(5,old+1));
+let rows=C.sceneRows(c.manuscript).flatMap(r=>r.chapter.scenes),scene=id=>C.story(c,rows.find(s=>s.id===id));
+let oath=scene("s101"),out=oath.outcomes.find(o=>o.id==="strong"),record={actor:0,outcome:"strong"};R.sceneComplete(c,w,st,oath,record,out);let standing=R.score(hero,"honour");R.sceneComplete(c,w,st,oath,record,out);assert.equal(R.score(hero,"honour"),standing);
+let family=scene("s105-family");assert.deepEqual(family.ballBeat.skills,["Insight"]);assert(!family.tailtiu.guest);assert.equal(R.sceneMods(w,family,{},hero,"Insight").length,0);
+let fair=scene("s105-fair-access"),fr={actor:1,outcome:"strong",fairAllocation:{policy:"priority"}};R.sceneComplete(c,w,st,fair,fr,fair.outcomes.find(o=>o.id==="strong"));assert.equal(R.score(voice,"popularity"),-1);
+let hearing=scene("s202");assert(R.sceneMods(w,hearing,{},hero,"History").some(x=>x.label.includes("Honour")));assert.equal(R.sceneMods(w,hearing,{},hero,"Investigation").length,0);
+assert(R.validate(w));assert(D.validate(w,atlas));assert(reputationCard(w,hero).includes("Adjust reputation"));assert(reputationCard(w,hero).includes("Honour"));
+// The red-cloaked champion is unbeatable; the contest awards only XP and directional personal RS.
+let flame=P.person(w,st.characters[2].officePerson),champion=w.people.find(p=>p.name==="Cú Chulainn"),spear=scene("s105-spear");assert(champion&&spear);
+for(let [grade,delta] of [["strong",2],["success",1],["weak",0],["failure",0],["major-failure",-2],["decline",0]]){
+ let trial=D.copy(w),party=D.copy(st),person=P.person(trial,flame.id),npc=P.person(trial,champion.id),hc=R.score(person,"honour"),pop=R.score(person,"popularity"),xp=person.sheet.runtime.xp;
+ N.setPersonalRS(trial,npc.id,person.id,0,"Test starting opinion");
+ let record={actor:2,outcome:grade,mysteryChampionAvailable:true};ChapterOne.completed(c,trial,spear,record,party);
+ assert.equal(N.personalRS(trial,npc.id,person.id),delta);assert.equal(R.score(person,"honour"),hc);assert.equal(R.score(person,"popularity"),pop);assert.equal(record.gameReward.won,false);assert.equal(record.gameReward.kind,"Personal RS");assert.equal(person.sheet.runtime.xp,xp+({strong:50,success:30,weak:15,failure:5,"major-failure":5,decline:0}[grade]));
+}
+let absent=D.copy(w),ap=D.copy(st),ah=P.person(absent,flame.id),ac=P.person(absent,champion.id);N.setPersonalRS(absent,ac.id,ah.id,0,"Test absent");let ar={actor:2,outcome:"strong",mysteryChampionAvailable:false};ChapterOne.completed(c,absent,spear,ar,ap);assert.equal(N.personalRS(absent,ac.id,ah.id),0);assert.equal(ar.gameReward.won,false);
+assert(spear.outcomes.find(o=>o.id==="strong").player.includes("Where did you learn"));assert(!spear.outcomes.some(o=>o.player.includes("Cú Chulainn")));
+console.log("PASS reputation bounds, idempotency, NPC diplomacy, public conduct, family observation, PC reputation card and ledger validation");
+`,ctx)

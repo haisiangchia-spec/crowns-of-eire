@@ -148,3 +148,7 @@ The day-one pitch-allocation skill result credits fair GB immediately using its 
 
 ## v0.37.6 — Commercial fair undertakings and GM notes
 The first fair’s Roads of Profit records a merchant, eligible route and supply prospect. Major success establishes both selected eligible deals, success the route, minor success grants DC 13 for 12 weeks, and major failure imposes DC 17 plus merchant RS −1. Normal costs and consent required. Annual Lúnasa fair in later years uses one discretionary Standard action and one personal check for fair receipts, political effects and commercial rewards. GM notes suppress duplicated scene/beat prose.
+
+## v0.38.0 — Personal standing and relationships
+
+Honour and Popularity now affect relevant social and domain checks; personal RS remains directional and separate from public standing. View and adjust reputation with a reason in Characters. Campaign outcomes, public petitions, annual fair allocation, final military protection assessments and autonomous domain actions can shift reputation or personal RS. Already resolved scenes are not replayed. See [the scene and action audit](reputation-audit.md) for the complete review and exclusions.
