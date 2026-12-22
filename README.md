@@ -105,3 +105,7 @@ At the opening ball, Donnchad appears as Donnchad of Maigh Tuired, an honoured, 
 ## v0.34.0 — The second-day sunset rite
 
 - Establish the two-day oath assembly and sunset deadline for the missing witness; add a distinct closing beat at Tara, with the regents acknowledging the mebhaighl of the land. Record actual testimony, reservations or deferral without additional investiture, spell or domain time.
+
+## v0.34.1 — Administrative oath and sacred investiture
+
+- Fintan records civil appointments and obligations on Day 1; on Day 2, Brénainn officiates the actual divine investiture at Tara after witness attestation. Completion and deferral retain the existing oathClosure flag and starting allocations: this scripted starting rite requires no extra domain action or bloodline transfer. Deferral is recorded for later GM adjudication; no automatic RP penalty is imposed. Existing save presentation updates without replaying resolved outcomes.
