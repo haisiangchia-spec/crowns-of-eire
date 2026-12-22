@@ -101,3 +101,7 @@ Every revised Chapter I beat has GM-only primary or optional skill-test DCs, bes
 
 ## v0.33.1 — Donnchad's public introduction
 At the opening ball, Donnchad appears as Donnchad of Maigh Tuired, an honoured, accomplished former pupil of the Sacred Flame's master Brénainn. The conversation concerns sacred geography and source stewardship. Public descriptions, all check outcomes and player handout names conceal his true agenda; GM notes and the canonical NPC ID preserve his secret and existing consequences. The presentation correction also applies to existing manuscript saves.
+
+## v0.34.0 — The second-day sunset rite
+
+- Establish the two-day oath assembly and sunset deadline for the missing witness; add a distinct closing beat at Tara, with the regents acknowledging the mebhaighl of the land. Record actual testimony, reservations or deferral without additional investiture, spell or domain time.
