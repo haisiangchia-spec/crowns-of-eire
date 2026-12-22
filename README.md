@@ -145,3 +145,6 @@ The Voice records a real day-one allocation of the 12 prime pitches and steward 
 
 ## v0.37.5 — Immediate fair receipts
 The day-one pitch-allocation skill result credits fair GB immediately using its captured Guild rank share and policy. Day-three consignment talks retain trade-route and supply leads but pay no second commission. Older saves with already resolved allocation and no prior recorded fair commission reconcile that result once at the trade beat; already paid historical commissions stay intact.
+
+## v0.37.6 — Commercial fair undertakings and GM notes
+The first fair’s Roads of Profit records a merchant, eligible route and supply prospect. Major success establishes both selected eligible deals, success the route, minor success grants DC 13 for 12 weeks, and major failure imposes DC 17 plus merchant RS −1. Normal costs and consent required. Annual Lúnasa fair in later years uses one discretionary Standard action and one personal check for fair receipts, political effects and commercial rewards. GM notes suppress duplicated scene/beat prose.
