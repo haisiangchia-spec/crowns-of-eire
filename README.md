@@ -117,3 +117,9 @@ At the opening ball, Donnchad appears as Donnchad of Maigh Tuired, an honoured, 
 ## v0.35.1 — Harvest assembly, oath renewal and unpaid dues
 
 - The live roll summons Mide's landholders and all owners/holders of its charters, including independent guests with actual obligations rather than presumed vassalage. Ash Spear's raid losses cause a public 2 GB-equivalent default; Red Shield's assessment is met. Reverse up to 2 GB from already credited Crown harvest income once, not a second levy. The later harvest hearing records actual recovery, instalment, relief or continuing default with honour/RS effects.
+
+## v0.36.0 — Tailtiu harvest fair and living Guild politics
+- Chapter II has three scenes: week-long fair (opening oath/levy beat plus market, charter, Éilis, counterfeit dispute and consignments), Games on days 4–7, and the armed feud/hearing on day 7.
+- Active Mide Guild rank distribution changes the Moot and Éilis encounters; the prior open-fair promise affects scrutiny, and recorded outcomes affect personal relationships and faction support.
+- Nine finite regional goods use real GP and inventory. Authentic but expensive goods, counterfeit claims and merchant provenance are distinct. Trade brokerage credits 0–3 GB to the Voice; positive results reduce eligible route-charter DC by 1 for that harvest season. Normal route requirements still apply.
+- Gwenllian is introduced as an independent legendary prospect; the anonymous champion's identity is GM-only. No automatic recruitment or extra domain turn. Already-open Chapter II is preserved.
