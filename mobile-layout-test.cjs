@@ -21,12 +21,24 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
           return {icons,viewport:el.clientWidth,scroll:el.scrollWidth,rows:new Set(tabs.map(t=>Math.round(t.getBoundingClientRect().top))).size,tabs:tabs.length,within:tabs.every(t=>{const b=t.getBoundingClientRect();return b.left>=parent.left-1&&b.right<=parent.right+1}),errors:[...document.querySelectorAll(".calendar-cell")].filter(t=>t.scrollWidth>t.clientWidth+1).length};
         });
         assert.equal(layout.tabs,6,label);
-        assert.equal(layout.icons.length,label.startsWith("GM")?2:1,label+" icon count");
+        assert.equal(layout.icons.length,label.startsWith("GM")?3:2,label+" icon count");
         for(const icon of layout.icons)assert(icon.x<=1&&icon.y<=1,JSON.stringify({width,label,icon}));
         assert(layout.scroll<=layout.viewport+1,JSON.stringify({width,label,...layout}));
         assert(layout.within,label+" tabs overflow their container");
         assert.equal(layout.rows,width<=600?2:1,label+" tab rows");
         assert.equal(layout.errors,0,label+" calendar cell overflow");
+        const before=await page.evaluate(()=>{
+          const sections=[...document.querySelectorAll("main details")].filter(d=>!d.closest("dialog"));
+          sections.forEach(d=>d.open=true);
+          return {sections:sections.length,dialogs:[...document.querySelectorAll("main dialog details")].map(d=>d.open),storage:JSON.stringify(localStorage)};
+        });
+        await page.getByRole("button",{name:"Collapse all accordions",exact:true}).click();
+        const after=await page.evaluate(()=>({sections:[...document.querySelectorAll("main details[open]")].filter(d=>!d.closest("dialog")).length,dialogs:[...document.querySelectorAll("main dialog details")].map(d=>d.open),storage:JSON.stringify(localStorage)}));
+        assert.equal(after.sections,0,label+" collapse all");
+        assert.deepEqual(after.dialogs,before.dialogs,label+" leaves dialogs untouched");
+        assert.equal(after.storage,before.storage,label+" does not alter campaign save");
+        if(before.sections){await page.evaluate(()=>{let d=[...document.querySelectorAll("main details")].find(d=>!d.closest("dialog"));if(d)d.open=true});assert(await page.evaluate(()=>[...document.querySelectorAll("main details[open]")].some(d=>!d.closest("dialog"))),label+" still allows reopening");}
+
       }
       await check("GM calendar");
       for(let n=1;n<=5;n++){await page.getByRole("button",{name:"Book "+n,exact:true}).click();await check("GM book "+n);assert.equal(await page.locator(".chapter-page").count(),1)}
@@ -35,6 +47,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
       await check("Player calendar");
       await page.getByRole("button",{name:"Book 1",exact:true}).click();
       await check("Player book 1");
+      for(const tab of ["Overview","Rules","Atlas","Domain desk","Characters"]){await page.getByRole("button",{name:tab,exact:true}).first().click();assert.equal(await page.getByRole("button",{name:"Collapse all accordions",exact:true}).count(),0,tab+" unaffected");}
       assert.deepEqual(errors,[]);
       await page.close();
     }

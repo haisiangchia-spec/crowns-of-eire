@@ -88,7 +88,7 @@ button.atlas-ref:hover{background:transparent;color:var(--gold-dark);border:0}bu
 .mode-track:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;background:var(--paper);border-radius:50%;transition:transform .15s}
 .chronicle-mode input:checked+.mode-track:after{transform:translateX(19px)}
 .chronicle-mode input:focus-visible+.mode-track{outline:2px solid var(--gold-dark);outline-offset:3px}
-.chronicle-tools{display:flex;gap:6px;align-items:center}
+.chronicle-tools{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
 .calendar-icon-button,.calendar-year-arrow{min-width:42px;min-height:42px;padding:0;font-size:1.25rem}
 .chronicle-tools .calendar-icon-button{display:inline-flex;align-items:center;justify-content:center}
 .chronicle-tools .calendar-icon-button svg{display:block;flex:none;margin:0}

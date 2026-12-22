@@ -4,10 +4,17 @@ const ctx=vm.createContext({console,assert,localStorage:{getItem(){return null},
 for(const file of ['index.html','domain-engine.js','domain-npc.js','heritage.js','atlas-world.js','politics-data.js','politics.js','domain-ui.js','heritage-ui.js','politics-ui.js','atlas-ui.js','gazetteer-data.js','gazetteer.js','atlas-links.js','gazetteer-ui.js','character-data.js','character-engine.js','npc-profiles.js','character-ui.js','campaign-data.js','book-two-data.js','court-personnel.js','campaign-war.js','campaign-dungeons.js','strategic-campaign.js','seasonal-campaign.js','campaign-calendar.js','campaign-engine.js','domain-opportunities.js','opportunity-ui.js','campaign-ui.js']){let s=fs.readFileSync(__dirname+'/'+file,'utf8');if(file.endsWith('.html'))s=s.split('<script>')[1].split('</script>')[0];vm.runInContext(s,ctx,{filename:file})}
 vm.runInContext(`
 const D=DomainEngine,P=CampaignEngine;
+// Test the native accordion controller with open, nested, closed and modal details.
+let items=[{open:true,closest:()=>null},{open:true,closest:()=>null},{open:false,closest:()=>null},{open:true,closest:()=>({})}];
+collapseChronicleAccordions({querySelectorAll(selector){assert.equal(selector,"details[open]");return items.filter(d=>d.open)}});
+assert.deepEqual(items.map(d=>d.open),[false,false,false,true]);items[0].open=true;
+collapseChronicleAccordions({querySelectorAll:()=>items.filter(d=>d.open)});
+assert(!items[0].open);
+
 let st=defaultState(),w=st.domainWorld=AtlasWorld.create(atlas);state=st;let c=st.campaign=P.create(CampaignData);c.calendarV2=true;
-let page=campaignPage();assert(page.includes('role="switch"'));assert(page.includes("GM settings"));assert(page.includes("PC creation"));assert(page.includes("Starting offices of Mide"));assert.equal((page.match(/class="calendar-cell /g)||[]).length,12);assert(!page.includes("Chapter progression"));assert(!page.includes("Campaign controls"));
+let page=campaignPage();assert(page.includes('role="switch"'));assert.equal((page.match(/data-campaign-action="collapse-all"/g)||[]).length,1);assert(page.includes('aria-label="Collapse all accordions"'));assert(page.includes("GM settings"));assert(page.includes("PC creation"));assert(page.includes("Starting offices of Mide"));assert.equal((page.match(/class="calendar-cell /g)||[]).length,12);assert(!page.includes("Chapter progression"));assert(!page.includes("Campaign controls"));
 campaignCalendarTick=52;page=campaignPage();assert(page.includes("Year 2"));assert(page.includes("This month has not been unlocked."));assert(!page.includes('id="campaign-transition-confirm"'));assert(page.includes("Return to current month"));
-campaignView="Player";page=campaignPage();assert(page.includes('data-campaign-mode checked'));assert(!page.includes("GM settings"));assert(page.includes("PC creation"));assert(!page.includes("Narrative ledger"));assert(!page.includes("The empty seat"));assert(!page.includes("The household takes root"));assert(page.includes("Year 2"));assert(!page.includes("Unlock opening month"));
+campaignView="Player";page=campaignPage();assert(page.includes('data-campaign-mode checked'));assert.equal((page.match(/data-campaign-action="collapse-all"/g)||[]).length,1);assert(!page.includes("GM settings"));assert(page.includes("PC creation"));assert(!page.includes("Narrative ledger"));assert(!page.includes("The empty seat"));assert(!page.includes("The household takes root"));assert(page.includes("Year 2"));assert(!page.includes("Unlock opening month"));
 campaignView="GM";campaignCalendarTick=null;for(let d of w.domains)d.npc.mode="Manual";
 for(let i=0;i<3;i++){let b=CE.newBuild({name:["Crown UI","Voice UI","Flame UI"][i],class:["Fighter","Bard","Druid"][i],level:1,blood:5,lineage:["Lugh","Manannán","Dagda"][i],faith:"Tuatha Dé Danann"});st.characters[i]={...st.characters[i],...b,sheet:CE.initSheet(b)}}
 P.installMide(c,w,st);P.startTransition(c,w,st);P.resume(c,w,st,{rng:()=>15});
