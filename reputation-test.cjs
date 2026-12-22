@@ -29,5 +29,21 @@ for(let [grade,delta] of [["strong",2],["success",1],["weak",0],["failure",0],["
 }
 let absent=D.copy(w),ap=D.copy(st),ah=P.person(absent,flame.id),ac=P.person(absent,champion.id);N.setPersonalRS(absent,ac.id,ah.id,0,"Test absent");let ar={actor:2,outcome:"strong",mysteryChampionAvailable:false};ChapterOne.completed(c,absent,spear,ar,ap);assert.equal(N.personalRS(absent,ac.id,ah.id),0);assert.equal(ar.gameReward.won,false);
 assert(spear.outcomes.find(o=>o.id==="strong").player.includes("Where did you learn"));assert(!spear.outcomes.some(o=>o.player.includes("Cú Chulainn")));
+// The wrestling scene is a real personal battle and its results affect only the actual contestants.
+let wrestler=w.people.find(p=>p.name==="Suibne Boyne"),bout=scene("s105-wrestle");
+assert.equal(wrestler.level,3);assert.equal(wrestler.sheet.build.class,"Fighter");assert.equal(wrestler.sheet.build.level,3);assert.equal(bout.challenge.kind,"battle");assert(bout.challenge.nonlethal);assert(!bout.ballBeat);
+assert.deepEqual(bout.outcomes.map(o=>o.id),["strong","failure","weak","decline"]);
+for(let [grade,h,p,rh,rp,rs,xp] of [["strong",1,2,0,0,-1,50],["failure",0,-1,1,2,0,15],["weak",0,0,0,0,0,30],["decline",0,0,0,0,0,0]]){
+ let trial=D.copy(w),party=D.copy(st),pc=P.person(trial,hero.id),npc=P.person(trial,wrestler.id);
+ pc.reputation={honour:0,popularity:0};npc.reputation={honour:0,popularity:0};N.setPersonalRS(trial,npc.id,pc.id,0,"Test starting opinion");
+ let hp=pc.sheet.runtime.hp,nhp=npc.sheet.runtime.hp,oldXP=pc.sheet.runtime.xp,rec={actor:0,outcome:grade};
+ ChapterOne.completed(c,trial,bout,rec,party);ChapterOne.completed(c,trial,bout,rec,party);
+ assert.equal(R.score(pc,"honour"),h);assert.equal(R.score(pc,"popularity"),p);assert.equal(R.score(npc,"honour"),rh);assert.equal(R.score(npc,"popularity"),rp);assert.equal(N.personalRS(trial,npc.id,pc.id),rs);assert.equal(pc.sheet.runtime.xp,oldXP+xp);assert.equal(pc.sheet.runtime.hp,hp);assert.equal(npc.sheet.runtime.hp,nhp);
+}
+let legacy=D.copy(c),oldBout=legacy.manuscript.books[0].sections[0].chapters[1].scenes.flatMap(s=>[s,...(s.followups||[])]).find(s=>s.id==="s105-wrestle");
+oldBout.tailtiu={contest:true};oldBout.ballBeat={actor:0};oldBout.challenge={kind:"check",skill:"Athletics"};legacy.scenes[oldBout.id]={status:"Revealed",roll:{total:19}};
+assert(ChapterOne.install(legacy.manuscript,legacy));let upgraded=C.sceneRows(legacy.manuscript).flatMap(r=>r.chapter.scenes).find(s=>s.id==="s105-wrestle");assert.equal(upgraded.challenge.kind,"battle");assert(!upgraded.ballBeat);assert.equal(legacy.scenes[oldBout.id].legacyWrestlingRoll.total,19);
+let absentBout=D.copy(c);absentBout.scenes[bout.id]={unavailableCast:["Suibne Boyne"]};assert.deepEqual(C.story(absentBout,bout).outcomes.map(a=>a.id),["decline"]);assert(challengeCard(w,c,bout,{},true).includes("Grapple / shove DC"));
+console.log("PASS level 3 Suibne, genuine nonlethal wrestling battle, win/loss/draw/decline consequences, no persistent HP damage, legacy migration and unavailable rival");
 console.log("PASS reputation bounds, idempotency, NPC diplomacy, public conduct, family observation, PC reputation card and ledger validation");
 `,ctx)
