@@ -135,3 +135,7 @@ At the opening ball, Donnchad appears as Donnchad of Maigh Tuired, an honoured, 
 ## v0.37.2 — Regional personal wares
 - The foreign stalls use one shared region/trader/item/GP/stock table, including the published player preview and HTML handout. Narrative text no longer repeats the catalogue. Resolved market records preserve their stock snapshot.
 - Personal merchandise follows regional equipment traditions: Cymric military longbows and arrows, Marcher crossbows and bolts, imperial segmented and chain armour/gladii, Ulaid pikes, northern axes, Cruachan leather and Pictish herbs and enchanted objects. Purchases retain provenance and use the actual character-sheet base profile; minor artifact effects remain GM-adjudicated.
+
+## v0.37.3 — Éilis’s actual stall request
+- Éilis asks for a visible lawful pitch or shared display and personal help with attracting buyers or organising the wool stall. Record an actual effort before the check. Optional 5 GP from the Voice’s character funds pays for porters and display materials, providing +1 to this check only.
+- GM outcome notes state exact personal RS and Moot loyalty/pressure consequences, including existing monopoly/failed-charter adjustment. No later commercial benefit, ownership or romantic commitment is created.
