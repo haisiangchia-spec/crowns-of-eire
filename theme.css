@@ -90,8 +90,8 @@ button.atlas-ref:hover{background:transparent;color:var(--gold-dark);border:0}bu
 .chronicle-mode input:focus-visible+.mode-track{outline:2px solid var(--gold-dark);outline-offset:3px}
 .chronicle-tools{display:flex;gap:6px;align-items:center}
 .calendar-icon-button,.calendar-year-arrow{min-width:42px;min-height:42px;padding:0;font-size:1.25rem}
-.chronicle-tabs{display:flex;gap:6px;margin:0 0 16px}
-.chronicle-tabs button{flex:1;max-width:160px}
+.chronicle-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 16px;max-width:990px;min-width:0}
+.chronicle-tabs button{width:100%;min-width:0;max-width:100%;padding:10px 8px;white-space:normal;overflow-wrap:anywhere}
 .calendar-annual{max-width:660px;margin:0 auto 18px}
 .calendar-year-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .calendar-year-nav b{font-size:1.05rem}
@@ -131,3 +131,29 @@ button.atlas-ref:hover{background:transparent;color:var(--gold-dark);border:0}bu
 .calendar-cell svg,.calendar-legend svg{width:15px;height:15px}
 .calendar-legend span{display:inline-flex;align-items:center;gap:4px}
 .chronicle-mode input{z-index:2}
+
+/* Keep mobile navigation and its contents inside the viewport, not clipped off-screen. */
+@media(max-width:730px){
+  main{width:100%;min-width:0}
+  .mast-inner>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+  nav button span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .layout,.regiongrid,.character-grid{grid-template-columns:minmax(0,1fr)}
+  .card,details,.scroll,.chronicle-toolbar,.chronicle-fold-body{max-width:100%;min-width:0}
+  main h2,main h3,main h4,main p,main summary{overflow-wrap:anywhere}
+  .actions>button,.calendar-office-links>button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .calendar-office-links{flex-wrap:wrap}
+  .calendar-office-links>button{flex:1 1 110px}
+  .calendar-cell{min-width:0}
+}
+@media(max-width:600px){
+  .chronicle-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chronicle-tabs button{min-height:44px;padding:9px 5px}
+}
+@media(max-width:360px){
+  .chronicle-toolbar{align-items:center}
+  .chronicle-mode{max-width:100%;min-width:0}
+  .chronicle-mode>span:first-child,.chronicle-mode>span:last-child{white-space:normal;overflow-wrap:anywhere;min-width:0}
+  .calendar-season-grid{grid-template-columns:minmax(56px,1fr) repeat(3,minmax(0,1fr));gap:4px}
+  .calendar-cell{padding:6px 2px;gap:3px}
+  .calendar-cell svg{flex:none;width:13px;height:13px}
+}
