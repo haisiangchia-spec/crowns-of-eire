@@ -90,6 +90,8 @@ button.atlas-ref:hover{background:transparent;color:var(--gold-dark);border:0}bu
 .chronicle-mode input:focus-visible+.mode-track{outline:2px solid var(--gold-dark);outline-offset:3px}
 .chronicle-tools{display:flex;gap:6px;align-items:center}
 .calendar-icon-button,.calendar-year-arrow{min-width:42px;min-height:42px;padding:0;font-size:1.25rem}
+.chronicle-tools .calendar-icon-button{display:inline-flex;align-items:center;justify-content:center}
+.chronicle-tools .calendar-icon-button svg{display:block;flex:none;margin:0}
 .chronicle-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 16px;max-width:990px;min-width:0}
 .chronicle-tabs button{width:100%;min-width:0;max-width:100%;padding:10px 8px;white-space:normal;overflow-wrap:anywhere}
 .calendar-annual{max-width:660px;margin:0 auto 18px}

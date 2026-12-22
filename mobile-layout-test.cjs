@@ -14,9 +14,15 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
           const el=document.documentElement;
           const tabs=[...document.querySelectorAll(".chronicle-tabs button")];
           const parent=document.querySelector(".chronicle-tabs").getBoundingClientRect();
-          return {viewport:el.clientWidth,scroll:el.scrollWidth,rows:new Set(tabs.map(t=>Math.round(t.getBoundingClientRect().top))).size,tabs:tabs.length,within:tabs.every(t=>{const b=t.getBoundingClientRect();return b.left>=parent.left-1&&b.right<=parent.right+1}),errors:[...document.querySelectorAll(".calendar-cell")].filter(t=>t.scrollWidth>t.clientWidth+1).length};
+          const icons=[...document.querySelectorAll(".chronicle-tools .calendar-icon-button")].map(button=>{
+            const b=button.getBoundingClientRect(),s=button.querySelector("svg").getBoundingClientRect();
+            return {x:Math.abs((b.left+b.right-s.left-s.right)/2),y:Math.abs((b.top+b.bottom-s.top-s.bottom)/2)};
+          });
+          return {icons,viewport:el.clientWidth,scroll:el.scrollWidth,rows:new Set(tabs.map(t=>Math.round(t.getBoundingClientRect().top))).size,tabs:tabs.length,within:tabs.every(t=>{const b=t.getBoundingClientRect();return b.left>=parent.left-1&&b.right<=parent.right+1}),errors:[...document.querySelectorAll(".calendar-cell")].filter(t=>t.scrollWidth>t.clientWidth+1).length};
         });
         assert.equal(layout.tabs,6,label);
+        assert.equal(layout.icons.length,label.startsWith("GM")?2:1,label+" icon count");
+        for(const icon of layout.icons)assert(icon.x<=1&&icon.y<=1,JSON.stringify({width,label,icon}));
         assert(layout.scroll<=layout.viewport+1,JSON.stringify({width,label,...layout}));
         assert(layout.within,label+" tabs overflow their container");
         assert.equal(layout.rows,width<=600?2:1,label+" tab rows");
