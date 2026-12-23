@@ -11,14 +11,15 @@ let all=P.sceneRows(c.manuscript),counts={};
 let refs=P.referenceIndex(c.manuscript);
 assert.equal(Object.keys(refs.chapters).length,all.length);
 for(let kind of ["chapters","scenes","beats"]){let values=Object.values(refs[kind]).map(v=>typeof v==="string"?v:v.code);assert.equal(new Set(values).size,values.length);}
-assert.equal(refs.chapters.b1c1.code,"IA1");assert.equal(refs.chapters.b1c2.code,"IB1");assert.equal(refs.chapters.b1c3.code,"IC2");
-assert.equal(refs.beats.s101,"IA1.1.1");assert.equal(refs.beats["s105-friends"],"IB1.2.5");assert.equal(refs.beats["s105-wrestle"],"IB1.2.6");assert.equal(refs.beats["s105-mark"],"IB1.3.1");
-for(let row of all){for(let beat of row.chapter.scenes){assert(refs.beats[beat.id]);assert.equal(refs.beats[beat.id],refs.scenes[beat.parentId||beat.id]+"."+(beat.beatNumber||1));}}
+assert.equal(refs.chapters.b1c1.code,"Ia");assert.equal(refs.chapters.b1c2.code,"Ib");assert.equal(refs.chapters.b1c3.code,"Ic");
+assert.equal(refs.beats.s101,"Ia1.i");assert.equal(refs.beats["s105-friends"],"Ib2.v");assert.equal(refs.beats["s105-wrestle"],"Ib2.vi");assert.equal(refs.beats["s105-mark"],"Ib3.i");
+for(let row of all){for(let beat of row.chapter.scenes){assert(refs.beats[beat.id]);assert.equal(refs.beats[beat.id],refs.scenes[beat.parentId||beat.id]+"."+P.romanNumber(beat.beatNumber||1).toLowerCase());}}
 
 for(let row of all){let prev=0;for(let s of row.chapter.scenes.filter(s=>!s.saga)){let m=CampaignCalendar.sceneMonth(s);assert(m>=prev,"Late hearing precedes early beat: "+s.id);prev=m;if(s.challenge.kind==="check"){let checked=P.story(c,s);assert(["strong","success","weak","failure","major-failure"].every(g=>checked.outcomes.some(o=>o.when===g)),"Incomplete grades "+s.id)}counts[row.book.id]=(counts[row.book.id]||0)+1;}}
 assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),295);let end=all.find(r=>r.chapter.id==="b5c7").chapter.scenes;assert(end.findIndex(s=>s.id==="s520-d2")>end.findIndex(s=>s.id==="s519-w2b"));assert(end.findIndex(s=>s.id==="s520-d5")<end.findIndex(s=>s.id==="s519-w4m"));assert(end.find(s=>s.id==="s520-x1").parallelFront==="Otherworld expedition");let finalChapter=c.manuscript.books.flatMap(b=>b.sections).flatMap(sec=>sec.chapters).find(ch=>ch.id==="b5c7");
 let finalHTML=parallelChapterAccordions(w,c,finalChapter,false,true),actual=[...finalHTML.matchAll(/data-chronicle-beat="([^"]+)"/g)].map(m=>m[1]);
 assert.deepEqual(actual,end.map(s=>s.id));assert((finalHTML.match(/data-chronicle-scene=/g)||[]).length>1);assert(!/data-chronicle-(scene|beat)="[^"]+" open>/.test(finalHTML));
+for(let b of end){assert(finalHTML.includes(refs.beats[b.id]+" ·"));assert(finalHTML.includes(refs.beats[b.id]+"a · Player response"));}
 let crown=P.byCode(w,"$crown"),target=P.byCode(w,"brega"),other=P.byCode(w,"ailech");assert(target&&other&&target!==crown);
 P.reconcile(c,w,"brega","ratified","Original recognised monarch consents.");let first=target.regentPerson;assert.equal(F.consent(c,target),"ratified");
 let heir=Politics.dynastyCandidates(w,target)[0];assert(heir);Politics.recognise(w,target,heir,"Lawful change of regent");assert.notEqual(target.regentPerson,first);assert.equal(F.consent(c,target),"reconfirmation required");assert(F.council(c,w).missing.some(r=>r.id===target.id));

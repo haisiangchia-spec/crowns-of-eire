@@ -23,7 +23,7 @@ campaignView="Player";page=campaignPage();assert(!page.includes("Open current ca
 // Chapter hierarchy: only the current GM beat opens automatically; player receives only released material.
 let chapter=P.current(c),root=chapter.chapter.scenes[0],rawRoot=c.manuscript.books[0].sections[0].chapters[0].scenes[0];
 let chapterHTML=bookChapters(c,w,chapter.book,chapter.chapter.id);
-for(let code of ["IA1 ·","IA1.1 ·","IA1.1.1 ·","Section 1 ·"])assert(chapterHTML.includes(code),code);
+for(let code of ["Ia ·","Ia1 ·","Ia1.i ·","Ia1.ia · Player response"])assert(chapterHTML.includes(code),code);
 assert(chapterHTML.includes('data-chronicle-scene="'+rawRoot.id+'" open>'));
 assert(chapterHTML.includes('data-chronicle-beat="'+root.id+'" open>'));
 assert.equal((chapterHTML.match(/data-chronicle-beat="[^"]+" open>/g)||[]).length,1);
@@ -31,11 +31,15 @@ assert.equal((chapterHTML.match(/data-chronicle-scene="[^"]+" open>/g)||[]).leng
 assert((chapterHTML.match(/data-chronicle-beat=/g)||[]).length>(chapterHTML.match(/data-chronicle-scene=/g)||[]).length);
 let copy=D.copy(c),trial=D.copy(w);P.unlockActivity(copy,trial,root.id,"intro");P.unlockActivity(copy,trial,root.id,"challenge");
 let playerHTML=campaignPlayer(copy,trial,chapter.book,chapter.chapter.id);
-for(let code of ["IA1 ·","IA1.1 ·","IA1.1.1 ·"])assert(playerHTML.includes(code),code);
-assert(!playerHTML.includes("IA1.1.2 ·"));
-let exportPack=P.playerExport(copy,trial);assert.equal(exportPack.chapters[0].chapterRef,"IA1");assert.equal(exportPack.chapters[0].scenes[0].beatRef,"IA1.1.1");assert(publicPlayerHTML(exportPack).includes("IA1.1.1 ·"));
+for(let code of ["Ia ·","Ia1 ·","Ia1.i ·"])assert(playerHTML.includes(code),code);
+assert(!playerHTML.includes("Ia1.ii ·"));
+let exportPack=P.playerExport(copy,trial);assert.equal(exportPack.chapters[0].chapterRef,"Ia");assert.equal(exportPack.chapters[0].scenes[0].beatRef,"Ia1.i");assert(publicPlayerHTML(exportPack).includes("Ia1.i ·"));
 assert(playerHTML.includes('data-chronicle-scene="'+root.id+'" open>'));assert(playerHTML.includes('data-chronicle-beat="'+root.id+'-1" open>'));
 assert.equal((playerHTML.match(/data-chronicle-beat=/g)||[]).length,1);
+assert(!chapterHTML.includes("Section 1 ·"));assert(!playerHTML.includes("The Inheritance"));assert(!exportPack.chapters[0].section);
+P.unlockActivity(copy,trial,root.id,"response");
+assert(campaignPlayer(copy,trial,chapter.book,chapter.chapter.id).includes("Ia1.ia · Player response"));
+assert(publicPlayerHTML(P.playerExport(copy,trial)).includes("Ia1.ia · Player response"));
 assert(!playerHTML.includes("Hidden · GM notes"));assert(!playerHTML.includes("campaign-roll-"));
 let preview=bookChapters(c,w,c.manuscript.books[0],c.manuscript.books[0].sections[0].chapters[1].id);
 assert(!/data-chronicle-(scene|beat)="[^"]+" open>/.test(preview));
