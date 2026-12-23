@@ -23,6 +23,7 @@ campaignView="Player";page=campaignPage();assert(!page.includes("Open current ca
 // Chapter hierarchy: only the current GM beat opens automatically; player receives only released material.
 let chapter=P.current(c),root=chapter.chapter.scenes[0],rawRoot=c.manuscript.books[0].sections[0].chapters[0].scenes[0];
 let chapterHTML=bookChapters(c,w,chapter.book,chapter.chapter.id);
+for(let code of ["IA1 ·","IA1.1 ·","IA1.1.1 ·","Section 1 ·"])assert(chapterHTML.includes(code),code);
 assert(chapterHTML.includes('data-chronicle-scene="'+rawRoot.id+'" open>'));
 assert(chapterHTML.includes('data-chronicle-beat="'+root.id+'" open>'));
 assert.equal((chapterHTML.match(/data-chronicle-beat="[^"]+" open>/g)||[]).length,1);
@@ -30,6 +31,9 @@ assert.equal((chapterHTML.match(/data-chronicle-scene="[^"]+" open>/g)||[]).leng
 assert((chapterHTML.match(/data-chronicle-beat=/g)||[]).length>(chapterHTML.match(/data-chronicle-scene=/g)||[]).length);
 let copy=D.copy(c),trial=D.copy(w);P.unlockActivity(copy,trial,root.id,"intro");P.unlockActivity(copy,trial,root.id,"challenge");
 let playerHTML=campaignPlayer(copy,trial,chapter.book,chapter.chapter.id);
+for(let code of ["IA1 ·","IA1.1 ·","IA1.1.1 ·"])assert(playerHTML.includes(code),code);
+assert(!playerHTML.includes("IA1.1.2 ·"));
+let exportPack=P.playerExport(copy,trial);assert.equal(exportPack.chapters[0].chapterRef,"IA1");assert.equal(exportPack.chapters[0].scenes[0].beatRef,"IA1.1.1");assert(publicPlayerHTML(exportPack).includes("IA1.1.1 ·"));
 assert(playerHTML.includes('data-chronicle-scene="'+root.id+'" open>'));assert(playerHTML.includes('data-chronicle-beat="'+root.id+'-1" open>'));
 assert.equal((playerHTML.match(/data-chronicle-beat=/g)||[]).length,1);
 assert(!playerHTML.includes("Hidden · GM notes"));assert(!playerHTML.includes("campaign-roll-"));

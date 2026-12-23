@@ -8,6 +8,13 @@ let st=defaultState(),w=st.domainWorld=AtlasWorld.create(atlas);for(let d of w.d
 for(let i=0;i<3;i++){let b=CE.newBuild({name:["Crown Test","Voice Test","Flame Test"][i],class:["Fighter","Bard","Druid"][i],level:1,blood:5,lineage:["Lugh","Manannán","Dagda"][i],faith:"Tuatha Dé Danann"});st.characters[i]={...st.characters[i],...b,sheet:CE.initSheet(b)}}
 let c=st.campaign=P.create(CampaignData);P.installMide(c,w,st);
 let all=P.sceneRows(c.manuscript),counts={};
+let refs=P.referenceIndex(c.manuscript);
+assert.equal(Object.keys(refs.chapters).length,all.length);
+for(let kind of ["chapters","scenes","beats"]){let values=Object.values(refs[kind]).map(v=>typeof v==="string"?v:v.code);assert.equal(new Set(values).size,values.length);}
+assert.equal(refs.chapters.b1c1.code,"IA1");assert.equal(refs.chapters.b1c2.code,"IB1");assert.equal(refs.chapters.b1c3.code,"IC2");
+assert.equal(refs.beats.s101,"IA1.1.1");assert.equal(refs.beats["s105-friends"],"IB1.2.5");assert.equal(refs.beats["s105-wrestle"],"IB1.2.6");assert.equal(refs.beats["s105-mark"],"IB1.3.1");
+for(let row of all){for(let beat of row.chapter.scenes){assert(refs.beats[beat.id]);assert.equal(refs.beats[beat.id],refs.scenes[beat.parentId||beat.id]+"."+(beat.beatNumber||1));}}
+
 for(let row of all){let prev=0;for(let s of row.chapter.scenes.filter(s=>!s.saga)){let m=CampaignCalendar.sceneMonth(s);assert(m>=prev,"Late hearing precedes early beat: "+s.id);prev=m;if(s.challenge.kind==="check"){let checked=P.story(c,s);assert(["strong","success","weak","failure","major-failure"].every(g=>checked.outcomes.some(o=>o.when===g)),"Incomplete grades "+s.id)}counts[row.book.id]=(counts[row.book.id]||0)+1;}}
 assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),295);let end=all.find(r=>r.chapter.id==="b5c7").chapter.scenes;assert(end.findIndex(s=>s.id==="s520-d2")>end.findIndex(s=>s.id==="s519-w2b"));assert(end.findIndex(s=>s.id==="s520-d5")<end.findIndex(s=>s.id==="s519-w4m"));assert(end.find(s=>s.id==="s520-x1").parallelFront==="Otherworld expedition");let finalChapter=c.manuscript.books.flatMap(b=>b.sections).flatMap(sec=>sec.chapters).find(ch=>ch.id==="b5c7");
 let finalHTML=parallelChapterAccordions(w,c,finalChapter,false,true),actual=[...finalHTML.matchAll(/data-chronicle-beat="([^"]+)"/g)].map(m=>m[1]);
