@@ -27,7 +27,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
         assert(layout.within,label+" tabs overflow their container");
         assert.equal(layout.rows,width<=600?2:1,label+" tab rows");
         assert.equal(layout.errors,0,label+" calendar cell overflow");
-        if(label.startsWith("GM book")){assert(await page.locator(".chapter-page details[data-chronicle-scene]").count()>0,label+" scene accordions");assert(await page.locator(".chapter-page details[data-chronicle-scene] details[data-chronicle-beat]").count()>0,label+" nested beat accordions");}
+        if(label.startsWith("GM book")){assert(await page.locator(".chapter-page details[data-chronicle-scene]").count()>0,label+" scene accordions");assert(await page.locator(".chapter-page .chronicle-scene-group > details[data-chronicle-beat]").count()>0,label+" independent beat accordions");assert.equal(await page.locator(".chapter-page details[data-chronicle-scene] details[data-chronicle-beat]").count(),0,label+" beats must not nest in opening");}
         const before=await page.evaluate(()=>{
           const sections=[...document.querySelectorAll("main details")].filter(d=>!d.closest("dialog"));
           sections.forEach(d=>d.open=true);
