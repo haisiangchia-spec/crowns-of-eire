@@ -218,7 +218,7 @@ function forecast(s,o){
  if(s.id==="s101"||s.id==="s101-voice"||s.id==="s101-flame"){if(g==="strong")parts.push("Honour +1 for the sworn public oath.");}
  else if(s.id==="s101-p2"){if(g==="open"||g==="refuse")parts.push("Popularity "+(g==="open"?"+1":"−1")+" for the announced fair policy.");}
  else if(s.id==="s103-price"&&g==="strong")parts.push("Honour +1 for actual witness protection; secret harm is not public reputation.");
- else if(s.id==="s103-closure"&&g==="strong")parts.push("All three invested heroes: Honour +1.");
+ else if(s.id==="s103-closure"&&(g==="strong"||s.witnessRevision&&g==="weak"))parts.push("All three invested heroes: Honour +1.");
  else if(s.id==="s105-levy"){if(g==="strong")parts.push("Honour +1 for a fair hearing.");else if(g==="failure")parts.push("Popularity −1 for public censure.");}
  else if(s.id==="s105-fair-access")parts.push("Popularity −1 for Voice-first allocation; +1 for a successful open allocation; otherwise a major failure can cost −1.");
  else if(s.id==="s105-insult"){if(g==="strong"||g==="failure")parts.push("Honour "+(g==="strong"?"+1":"−1")+" for the response to the public insult.");}
@@ -236,7 +236,7 @@ function sceneComplete(c,w,st,s,r,o){
  if(s.id==="s101"||s.id==="s101-voice"||s.id==="s101-flame"){if(g==="strong")gain(p,"honour",1);}
  else if(s.id==="s101-p2"){if(g==="open")gain(p,"popularity",1);else if(g==="refuse")gain(p,"popularity",-1);}
  else if(s.id==="s103-price"){if(g==="strong")gain(p,"honour",1); /* secret killings do not create public reputation */}
- else if(s.id==="s103-closure"){if(g==="strong")for(let pc of st.characters)gain(P.person(w,pc.officePerson),"honour",1);}
+ else if(s.id==="s103-closure"){if(g==="strong"||s.witnessRevision&&g==="weak")for(let pc of st.characters)gain(P.person(w,pc.officePerson),"honour",1);}
  else if(s.id==="s105-levy"){if(g==="strong")gain(p,"honour",1);else if(g==="failure")gain(p,"popularity",-1);}
  else if(s.id==="s105-fair-access"){let policy=r.fairAllocation?.policy;if(policy==="priority")gain(p,"popularity",-1);else if(positive&&policy==="open")gain(p,"popularity",1);else if(negative)gain(p,"popularity",-1);}
  else if(s.id==="s105-insult"){if(g==="strong")gain(p,"honour",1);else if(g==="failure")gain(p,"honour",-1);}
