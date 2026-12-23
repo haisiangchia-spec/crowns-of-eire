@@ -27,7 +27,16 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),path
         assert(layout.within,label+" tabs overflow their container");
         assert.equal(layout.rows,width<=600?2:1,label+" tab rows");
         assert.equal(layout.errors,0,label+" calendar cell overflow");
-        if(label.startsWith("GM book")){assert(await page.locator(".chapter-page details[data-chronicle-scene]").count()>0,label+" scene accordions");assert(await page.locator(".chapter-page .chronicle-scene-group > details[data-chronicle-beat]").count()>0,label+" independent beat accordions");assert.equal(await page.locator(".chapter-page details[data-chronicle-scene] details[data-chronicle-beat]").count(),0,label+" beats must not nest in opening");}
+        if(label.startsWith("GM book")){
+          const scene=page.locator(".chapter-page details[data-chronicle-scene]").first(),opening=scene.locator(".chronicle-opening").first(),beat=scene.locator("details[data-chronicle-beat]").first();
+          assert(await scene.count()>0,label+" parent scene");assert(await opening.count()>0,label+" scene opening");assert(await beat.count()>0,label+" nested beat");
+          await scene.evaluate(d=>d.open=false);
+          assert(!(await opening.isVisible()),label+" closed scene hides opening");assert(!(await beat.isVisible()),label+" closed scene hides beats");
+          await scene.evaluate(d=>d.open=true);await beat.evaluate(d=>d.open=false);
+          assert(await opening.isVisible(),label+" opened scene shows opening");assert(await beat.isVisible(),label+" opened scene shows beat");
+          assert(!(await beat.locator(".chapter-accordion-body").first().isVisible()),label+" beat remains collapsible");
+          await beat.evaluate(d=>d.open=true);assert(await beat.locator(".chapter-accordion-body").first().isVisible(),label+" beat can be expanded");
+        }
         const before=await page.evaluate(()=>{
           const sections=[...document.querySelectorAll("main details")].filter(d=>!d.closest("dialog"));
           sections.forEach(d=>d.open=true);

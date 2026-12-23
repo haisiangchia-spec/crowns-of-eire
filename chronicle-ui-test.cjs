@@ -20,7 +20,8 @@ for(let i=0;i<3;i++){let b=CE.newBuild({name:["Crown UI","Voice UI","Flame UI"][
 P.installMide(c,w,st);P.startTransition(c,w,st);P.resume(c,w,st,{rng:()=>15});
 page=campaignPage();assert(!page.includes("PC creation"));assert(!page.includes("Starting offices of Mide"));assert(page.includes("Open current campaign activities"));assert(page.includes("Domain actions"));assert(page.includes("Realm dispatches ("));assert(page.includes("Intelligence reports ("));assert(!page.includes("Seasonal domain turn"));assert(!page.includes("Personal sagas · GM"));assert(!page.includes("Monthly orders and resolution"));assert(!page.includes("Courts</h4>"));
 campaignView="Player";page=campaignPage();assert(!page.includes("Open current campaign activities"));assert(!page.includes("The empty seat"));assert(!page.includes('data-campaign-action="domain-actions"'));assert(!page.includes("Narrative ledger"));
-// Scene opening and playable beat accordion siblings; only released material appears in player view.
+// Scene opening and playable beat accordions are contained by the parent scene.
+function parentScene(html,beatId){let stack=[];for(let m of html.matchAll(/<details\\b[^>]*>|<\\/details>/g)){let tag=m[0];if(tag.startsWith("</"))stack.pop();else{if(tag.includes('data-chronicle-beat="'+beatId+'"'))return stack.findLast(t=>t.includes("data-chronicle-scene="));stack.push(tag)}}}
 let chapter=P.current(c),root=chapter.chapter.scenes[0],rawRoot=c.manuscript.books[0].sections[0].chapters[0].scenes[0];
 let chapterHTML=bookChapters(c,w,chapter.book,chapter.chapter.id);
 for(let code of ["Ia ·","Ia1 ·","Ia1.i ·","Ia1.ia · Player response"])assert(chapterHTML.includes(code),code);
@@ -33,7 +34,8 @@ assert((chapterHTML.match(/data-chronicle-beat=/g)||[]).length>(chapterHTML.matc
 let openStart=chapterHTML.indexOf('data-chronicle-scene="'+root.id+'"'),beatStart=chapterHTML.indexOf('data-chronicle-beat="'+root.id+'"');
 let rootOpening=esc(P.story(c,root).readAloud);
 assert(chapterHTML.slice(openStart,beatStart).includes(rootOpening));
-assert(chapterHTML.slice(openStart,beatStart).includes('</details><details class="chronicle-beat" '));
+assert(parentScene(chapterHTML,root.id).includes('data-chronicle-scene="'+root.id+'"'));
+assert(chapterHTML.slice(openStart,beatStart).includes('class="chronicle-opening"'));
 assert(!chapterHTML.slice(beatStart).includes(rootOpening));
 assert(!chapterHTML.includes("0. Scene opening"));
 let copy=D.copy(c),trial=D.copy(w);P.unlockActivity(copy,trial,root.id,"intro");
@@ -49,7 +51,7 @@ assert(playerHTML.includes('data-chronicle-scene="'+root.id+'" open>'));assert(p
 assert.equal((playerHTML.match(/data-chronicle-beat=/g)||[]).length,1);
 let playerOpenStart=playerHTML.indexOf('data-chronicle-scene="'+root.id+'"'),playerBeatStart=playerHTML.indexOf('data-chronicle-beat="'+root.id+'-1"');
 assert(playerHTML.slice(playerOpenStart,playerBeatStart).includes(rootOpening));
-assert(playerHTML.slice(playerOpenStart,playerBeatStart).includes('</details><details class="chronicle-beat" '));
+assert(parentScene(playerHTML,root.id+"-1").includes('data-chronicle-scene="'+root.id+'"'));
 assert(!playerHTML.slice(playerBeatStart).includes(rootOpening));
 assert(!chapterHTML.includes("Section 1 ·"));assert(!playerHTML.includes("The Inheritance"));assert(!exportPack.chapters[0].section);
 P.unlockActivity(copy,trial,root.id,"response");
