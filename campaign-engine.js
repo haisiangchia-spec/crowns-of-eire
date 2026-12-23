@@ -1,5 +1,418 @@
 /* Seasonal Chronicle: manuscript, revelation, adjudication and idempotent world transitions.
    Player handouts contain only material actually revealed; the static app is not an access-control system. */
+/* XP encounter audit: authored values use the D&D 2024 level/difficulty budgets.
+   Fractions allocate part of a linked larger objective; multiple equivalents mark distinct major achievements.
+   Nominal adventure level is fixed, never scaled to a hero's current level. */
+const CampaignXP=(()=>{
+const budgets=[null,[50,75,100],[100,150,200],[150,225,400],[250,375,500],[500,750,1100],[600,1000,1400],[750,1300,1700],[1000,1700,2100],[1300,2000,2600],[1600,2300,3100],[1900,2900,4100],[2200,3700,4700],[2600,4200,5400],[2900,4900,6200],[3300,5400,7800],[3800,6100,9800],[4500,7200,11700],[5000,8700,14200],[5500,10700,17200],[6400,13200,22000]];
+const audit={
+ "s101":[1,"0",1], // Ia1.i The Crown's oath
+ "s101-voice":[1,"0",1], // Ia1.ii The Voice's oath
+ "s101-flame":[1,"0",1], // Ia1.iii The Sacred Flame's oath
+ "s101-objection":[1,"M",1], // Ia1.iv Eógan challenges the succession
+ "s101-p2":[1,"0",1], // Ia1.v The moot's request
+ "s101-ball":[1,"0",1], // Ia2.i The Crown takes the floor
+ "s101-ball-voice":[1,"0",1], // Ia2.ii The Voice and the harpers
+ "s101-ball-flame":[1,"0",1], // Ia2.iii The Sacred Flame tells a tale
+ "s101-ball-fine":[1,"0",1], // Ia2.iv Fíne's invitation
+ "s101-ball-fintan":[1,"0",1], // Ia2.v The lawkeeper's test
+ "s101-ball-dervla":[1,"0",1], // Ia2.vi The Grain Road debt
+ "s101-ball-fionn":[1,"0",1], // Ia2.vii A champion's question
+ "s101-ball-donnchad":[1,"0",1], // Ia2.viii A senior pupil's counsel
+ "s101-ball-coast":[1,"0",1], // Ia2.ix News from the sea
+ "s101-ball-faith":[1,"L",1], // Ia2.x The old gods and the One God
+ "s102":[1,"M",1], // Ia3.i The missing witness
+ "s103":[1,"H",1], // Ia4.i Tadc’s decision
+ "s103-combat":[1,"H",1], // Ia4.ii The frightened escorts attack
+ "s103-token":[1,"L",1], // Ia4.iii The carrier’s payment token
+ "s103-closure":[1,"L",1], // Ia4.iv The investiture of the three
+ "s103-eithne":[1,"0",1], // Ia4.v Eithne’s private offer
+ "s103-secret":[1,"0",1], // Ia4.vi The Old King's Secret
+ "s104":[1,"personal",1], // Ib4.i The deed's future
+ "s105-levy":[1,"0",1], // Ib1.i Day one · harvest muster and tribute roll
+ "s105-fair-access":[1,"L",0.5], // Ib1.ii Day one · the Moot’s market charter
+ "s105-fair-market":[1,"0",1], // Ib1.iii Days one–three · the foreign stalls
+ "s105-fair-friends":[1,"0",1], // Ib1.iv Day two · Éilis and the merchant accounts
+ "s105-fair-fraud":[1,"L",0.5], // Ib1.v Day two · the false hero’s torc
+ "s105-fair-trade":[1,"L",1], // Ib1.vi Day three · roads of profit
+ "s106-inquiry":[1,"L",0.5], // Ib1.vii Eithne’s discreet report
+ "s105-games":[1,"sport",1], // Ib2.i The stone cast
+ "s105-horse":[1,"sport",1], // Ib2.ii The race and the Boyne family
+ "s105-spear":[1,"sport",1], // Ib2.iii The spear cast and running mark
+ "s105-friends":[1,"0",1], // Ib2.iv The poets’ contest — Éilis and Suibne
+ "s105-wrestle":[1,"sport",1], // Ib2.v The wrestling ring
+ "s105-mark":[1,"L",0.25], // Ib3.i The disputed wrestling mark
+ "s105-insult":[1,"0",1], // Ib3.ii The insult at the wrestling ring
+ "s106-feud":[1,"H",1], // Ib3.iii Between the shield-lines
+ "s106-sanctuary":[1,"L",0.25], // Ib3.iv The wounded and the sanctuary
+ "s106-terms":[1,"L",0.25], // Ib3.v The price of an insult
+ "s106-levy":[1,"L",0.25], // Ib3.vi Judgement of the unpaid levy
+ "s106":[1,"H",1], // Ib3.vii The harvest judgement
+ "s105":[1,"L",1], // Ib3.viii Suibne offers arbitration in Brega
+ "s107":[2,"personal",1], // Ic3.i Settle the obligation
+ "s108":[2,"L",0.5], // Ic1.i Compare the tallies
+ "s109":[2,"M",1], // Ic2.i Defend the yard
+ "s109-d1":[2,"L",0.5], // Ic2.ii Follow the trail
+ "s109-d2":[2,"M",1], // Ic2.iii The back store
+ "s109-d3":[2,"L",0.5], // Ic2.iv Trace the false warrant
+ "s109-d4":[2,"H",1], // Ic2.v The sealbreaker's writing room
+ "s109-d5":[2,"L",0.5], // Ic2.vi Expedition resolution
+ "s110":[2,"L",0.5], // Id1.i Agree the relief effort
+ "s111":[2,"personal",1], // Id3.i Answer the invitation
+ "s112":[2,"L",1], // Id2.i Set the household's terms
+ "s113":[3,"M",1], // Ie1.i Establish the toll claim
+ "s114":[3,"personal",1], // Ie3.i Protect the source
+ "s115":[3,"H",1], // Ie2.i The crossing narrows
+ "s116":[3,"0",1], // If1.i Decide the mandate
+ "s116-w1m":[3,"0",1], // If1.ii The toll-road watches · Commanded move 1
+ "s116-w1b":[3,"H",0.5], // If1.iii The toll-road watches · Contact & assessment 1
+ "s116-w2m":[3,"0",1], // If1.iv The hungry mile · Commanded move 2
+ "s116-w2b":[3,"H",0.5], // If1.v The hungry mile · Contact & assessment 2
+ "s116-w3m":[3,"0",1], // If1.vi The oath at the ford · Commanded move 3
+ "s116-w3b":[3,"H",0.5], // If1.vii The oath at the ford · Contact & assessment 3
+ "s116-w4m":[3,"0",1], // If1.viii The last watch · Commanded move 4
+ "s116-w4b":[3,"H",0.5], // If1.ix The last watch · Contact & assessment 4
+ "s117":[3,"personal",1], // If3.i Answer the offer of kinship
+ "s118":[3,"H",1], // If2.i Set the road covenant
+ "s119":[4,"L",1], // Ig1.i Hear the sanctuary's terms
+ "s120":[4,"personal",1], // Ig3.i Answer the old acquaintance
+ "s121":[4,"H",1], // Ig2.i The guardian holds its ground
+ "s121-d1":[4,"L",0.5], // Ig2.ii Follow the trail
+ "s121-d2":[4,"M",1], // Ig2.iii The burial corridor
+ "s121-d3":[4,"L",0.5], // Ig2.iv The hollow's offering
+ "s121-d4":[4,"H",1], // Ig2.v The green hollow
+ "s121-d5":[4,"L",0.5], // Ig2.vi Expedition resolution
+ "s122":[4,"personal",1], // Ih3.i Decide the right of hearing
+ "s123":[4,"L",1], // Ih1.i Renew the household's vows
+ "s124":[4,"H",2], // Ih2.i Ask for the mandate
+ "s201":[5,"0",1], // IIa1.i A commission for the east
+ "s202":[5,"M",1], // IIa2.i Hear the opposing claims
+ "s203":[5,"H",2], // IIa3.i The ransom at the ford
+ "s204":[5,"personal",1], // IIb3.i The offered bond
+ "s205":[5,"H",2], // IIb1.i Put the charter to the rulers
+ "s205-w1m":[5,"0",1], // IIb1.ii Signs on two banks · Commanded move 1
+ "s205-w1b":[5,"H",0.5], // IIb1.iii Signs on two banks · Contact & assessment 1
+ "s205-w2m":[5,"0",1], // IIb1.iv The ferry reckoning · Commanded move 2
+ "s205-w2b":[5,"H",0.5], // IIb1.v The ferry reckoning · Contact & assessment 2
+ "s205-w3m":[5,"0",1], // IIb1.vi The sanctuary road · Commanded move 3
+ "s205-w3b":[5,"H",0.5], // IIb1.vii The sanctuary road · Contact & assessment 3
+ "s205-w4m":[5,"0",1], // IIb1.viii The charter's keepers · Commanded move 4
+ "s205-w4b":[5,"H",0.5], // IIb1.ix The charter's keepers · Contact & assessment 4
+ "s206":[5,"L",1], // IIb2.i The sanctuary clause
+ "s207":[6,"M",1], // IIc1.i The passage terms
+ "s208":[6,"personal",1], // IIc3.i The two accounts
+ "s209":[6,"H",1], // IIc2.i The burning account room
+ "s209-d1":[6,"L",0.5], // IIc2.ii Follow the trail
+ "s209-d2":[6,"M",1], // IIc2.iii The lower store
+ "s209-d3":[6,"L",0.5], // IIc2.iv The countermark
+ "s209-d4":[6,"H",1], // IIc2.v The concealed accounting room
+ "s209-d5":[6,"L",0.5], // IIc2.vi Expedition resolution
+ "s210":[6,"H",1], // IId1.i The proposed charter
+ "s211":[6,"M",1], // IId2.i The disputed register
+ "s212":[6,"H",1], // IId3.i A covenant of measures
+ "s213":[7,"M",1], // IIe1.i The request for safeguards
+ "s214":[7,"M",1], // IIe2.i The crowded well
+ "s215":[7,"H",2], // IIe3.i The living briars
+ "s216":[7,"personal",1], // IIf3.i A visitor asks for a promise
+ "s217":[7,"M",1], // IIf1.i The public record
+ "s218":[7,"H",1.5], // IIf2.i The second eastern pledge
+ "s219":[8,"M",1], // IIg1.i The estuary bargain
+ "s220":[8,"L",0.5], // IIg2.i The boundary claim
+ "s220-p2":[8,"L",0.5], // IIg2.ii Protect both communities
+ "s221":[8,"H",1], // IIg3.i The claim of the wreck
+ "s221-d1":[8,"L",0.5], // IIg3.ii Follow the trail
+ "s221-d2":[8,"M",1], // IIg3.iii The drowned passage
+ "s221-d3":[8,"L",0.5], // IIg3.iv The family claim
+ "s221-d4":[8,"H",1], // IIg3.v The storm-bound chamber
+ "s221-d5":[8,"L",0.5], // IIg3.vi Expedition resolution
+ "s222":[8,"personal",1], // IIh3.i The personal promise
+ "s223":[8,"0",1], // IIh1.i The convoy mandate
+ "s223-w1m":[8,"0",1], // IIh1.ii The harbour muster · Commanded move 1
+ "s223-w1b":[8,"H",0.5], // IIh1.iii The harbour muster · Contact & assessment 1
+ "s223-w2m":[8,"0",1], // IIh1.iv The uncertain tide · Commanded move 2
+ "s223-w2b":[8,"H",0.5], // IIh1.v The uncertain tide · Contact & assessment 2
+ "s223-w3m":[8,"0",1], // IIh1.vi Lanterns of the estuary · Commanded move 3
+ "s223-w3b":[8,"H",0.5], // IIh1.vii Lanterns of the estuary · Contact & assessment 3
+ "s223-w4m":[8,"0",1], // IIh1.viii The reckoning of hulls · Commanded move 4
+ "s223-w4b":[8,"H",0.5], // IIh1.ix The reckoning of hulls · Contact & assessment 4
+ "s224":[8,"H",1], // IIh2.i The record of consent
+ "s224-p2":[8,"L",1], // IIh2.ii One realm's own assent
+ "s301":[9,"M",1], // IIIa1.i The western commission
+ "s302":[9,"L",1], // IIIa2.i The toll at Suck Ford
+ "s303":[9,"H",1], // IIIa3.i The oath of the Hazel Ford Houses
+ "s304":[9,"M",1], // IIIb1.i The names beneath the wax
+ "s305":[9,"L",1], // IIIb2.i The blooded sanctuary
+ "s306":[9,"H",2], // IIIb3.i The crown of Cruachan
+ "s307":[10,"L",1], // IIIc1.i The battlefield of forgotten names
+ "s308":[10,"L",1], // IIIc2.i The sealed healing well
+ "s308-p2":[10,"H",1], // IIIc2.ii Within the sealed well
+ "s309":[10,"M",1], // IIIc3.i The testimony of the cairn
+ "s310":[10,"M",1], // IIId1.i The bog and the charter
+ "s311":[10,"M",1], // IIId2.i The island mirror
+ "s312":[10,"H",2], // IIId3.i The western seats
+ "s312-p2":[10,"L",0.5], // IIId3.ii The oak moot's answer
+ "s313":[11,"M",1], // IIIe1.i The federated crossing
+ "s314":[11,"M",1], // IIIe2.i The unsent letter
+ "s315":[11,"H",1], // IIIe3.i The federation answers
+ "s316":[11,"0",1], // IIIf1.i The northern watch mandate
+ "s316-w1m":[11,"0",1], // IIIf1.ii The northern warrants · Commanded move 1
+ "s316-w1b":[11,"H",0.5], // IIIf1.iii The northern warrants · Contact & assessment 1
+ "s316-w2m":[11,"0",1], // IIIf1.iv The ridge provisions · Commanded move 2
+ "s316-w2b":[11,"H",0.5], // IIIf1.v The ridge provisions · Contact & assessment 2
+ "s316-w3m":[11,"0",1], // IIIf1.vi The divided ford · Commanded move 3
+ "s316-w3b":[11,"H",0.5], // IIIf1.vii The divided ford · Contact & assessment 3
+ "s316-w4m":[11,"0",1], // IIIf1.viii The last reed · Commanded move 4
+ "s316-w4b":[11,"H",0.5], // IIIf1.ix The last reed · Contact & assessment 4
+ "s317":[11,"M",1], // IIIf2.i The price of the watch
+ "s318":[11,"L",1], // IIIf3.i The road to Emain
+ "s319":[12,"M",1], // IIIg1.i The ring of Ailech
+ "s320":[12,"L",1], // IIIg2.i The safe harbours of the north
+ "s321":[12,"H",1], // IIIg3.i The northern voices
+ "s321-p2":[12,"L",0.5], // IIIg3.ii The white stag's answer
+ "s321-p3":[12,"L",0.5], // IIIg3.iii The two shores' answer
+ "s322":[12,"M",1], // IIIh1.i The accounting of the roads
+ "s323":[12,"M",1], // IIIh2.i The vow against the Eye
+ "s324":[12,"H",1], // IIIh3.i The mandate of many crowns
+ "s401":[13,"M",0.5], // IVa1.i The southern commission
+ "s402":[13,"M",0.5], // IVa2.i The Nore's two tolls
+ "s403":[13,"H",1], // IVa3.i The Black Thorn's answer
+ "s404":[13,"M",0.5], // IVb1.i The stone of precedence
+ "s405":[13,"M",0.5], // IVb2.i The river crown's safeguards
+ "s406":[13,"H",1], // IVb3.i Cashel's answer
+ "s406-p2":[13,"L",0.5], // IVb3.ii Dál Cais's answer
+ "s407":[14,"0",1], // IVc1.i The southern watch mandate
+ "s407-w1m":[14,"0",1], // IVc1.ii The border warrants · Commanded move 1
+ "s407-w1b":[14,"H",0.125], // IVc1.iii The border warrants · Contact & assessment 1
+ "s407-w2m":[14,"0",1], // IVc1.iv The granary promise · Commanded move 2
+ "s407-w2b":[14,"H",0.125], // IVc1.v The granary promise · Contact & assessment 2
+ "s407-w3m":[14,"0",1], // IVc1.vi The charter at the Suir · Commanded move 3
+ "s407-w3b":[14,"H",0.125], // IVc1.vii The charter at the Suir · Contact & assessment 3
+ "s407-w4m":[14,"0",1], // IVc1.viii The autumn muster · Commanded move 4
+ "s407-w4b":[14,"H",0.125], // IVc1.ix The autumn muster · Contact & assessment 4
+ "s408":[14,"M",0.5], // IVc2.i The reckoning of the roads
+ "s409":[14,"M",1], // IVc3.i The Reed Spear answer
+ "s410":[14,"M",0.5], // IVd1.i The unmarked petition
+ "s411":[14,"L",0.5], // IVd2.i The sealed threshold
+ "s411-d1":[14,"L",0.25], // IVd2.ii Follow the trail
+ "s411-d2":[14,"M",0.5], // IVd2.iii The root gallery
+ "s411-d3":[14,"L",0.25], // IVd2.iv The names in the bronze
+ "s411-d4":[14,"H",1], // IVd2.v The keeper without a name
+ "s411-d5":[14,"L",0.25], // IVd2.vi Expedition resolution
+ "s412":[14,"M",1], // IVd3.i The mountain wells' answer
+ "s413":[15,"M",0.5], // IVe1.i The river-wolf charter
+ "s414":[15,"M",0.5], // IVe2.i The Red Sail's witness
+ "s415":[15,"H",1], // IVe3.i Luimnech's answer
+ "s416":[15,"0",1], // IVf1.i The southern sea mandate
+ "s416-w1m":[15,"0",1], // IVf1.ii The departure seals · Commanded move 1
+ "s416-w1b":[15,"H",0.125], // IVf1.iii The departure seals · Contact & assessment 1
+ "s416-w2m":[15,"0",1], // IVf1.iv The strait's account · Commanded move 2
+ "s416-w2b":[15,"H",0.125], // IVf1.v The strait's account · Contact & assessment 2
+ "s416-w3m":[15,"0",1], // IVf1.vi The disputed lantern · Commanded move 3
+ "s416-w3b":[15,"H",0.125], // IVf1.vii The disputed lantern · Contact & assessment 3
+ "s416-w4m":[15,"0",1], // IVf1.viii The last tide · Commanded move 4
+ "s416-w4b":[15,"H",0.125], // IVf1.ix The last tide · Contact & assessment 4
+ "s417":[15,"M",0.5], // IVf2.i The survivors' account
+ "s418":[15,"H",1], // IVf3.i Port Láirge's answer
+ "s418-p2":[15,"L",0.5], // IVf3.ii Corcaigh's answer
+ "s419":[16,"M",0.25], // IVg1.i Goibniu's debt
+ "s420":[16,"L",0.25], // IVg2.i The red vein threshold
+ "s420-d1":[16,"L",0.25], // IVg2.ii Follow the trail
+ "s420-d2":[16,"M",0.5], // IVg2.iii The copper gallery
+ "s420-d3":[16,"L",0.25], // IVg2.iv The three anchors
+ "s420-d4":[16,"H",1], // IVg2.v The furnace oath
+ "s420-d5":[16,"L",0.25], // IVg2.vi Expedition resolution
+ "s421":[16,"M",1], // IVg3.i The copper shore's answer
+ "s422":[16,"M",0.25], // IVh1.i The witness of the outer sea
+ "s423":[16,"M",0.25], // IVh2.i The covenant of the hearths
+ "s424":[16,"H",0.75], // IVh3.i The mandate against the Eye
+ "s501":[17,"M",0.25], // Va1.i The final commission
+ "s502":[17,"L",0.5], // Va2.i The law of the common crown
+ "s503":[17,"L",0.25], // Va3.i Mide's ratification
+ "s503-p2":[17,"L",0.25], // Va3.ii Brega's ratification
+ "s503-p3":[17,"L",0.25], // Va3.iii North Laigin's ratification
+ "s503-p4":[17,"L",0.25], // Va3.iv Uí Chennselaig's ratification
+ "s503-p5":[17,"L",0.25], // Va3.v Dubhlinn's ratification
+ "s503-p6":[17,"L",0.25], // Va3.vi Drumanagh's ratification
+ "s503-p7":[17,"L",0.25], // Va3.vii Bannow's ratification
+ "s503-p8":[17,"L",0.25], // Va3.viii Loch Garman's ratification
+ "s504":[17,"M",0.25], // Vb1.i The witness of the heirs
+ "s505":[17,"M",0.25], // Vb2.i The northern roads of peace
+ "s506":[17,"L",0.25], // Vb3.i Connacht's ratification
+ "s506-p2":[17,"L",0.25], // Vb3.ii Uí Maine's ratification
+ "s506-p3":[17,"L",0.25], // Vb3.iii Conmaicne's ratification
+ "s506-p4":[17,"L",0.25], // Vb3.iv Árainn's ratification
+ "s506-p5":[17,"L",0.25], // Vb3.v Ailech's ratification
+ "s506-p6":[17,"L",0.25], // Vb3.vi Tír Conaill's ratification
+ "s506-p7":[17,"L",0.25], // Vb3.vii Ulaid's ratification
+ "s506-p8":[17,"L",0.25], // Vb3.viii Aírgialla's ratification
+ "s506-p9":[17,"L",0.25], // Vb3.ix Dál Riata's ratification
+ "s507":[18,"M",0.25], // Vc1.i The price of a common defence
+ "s508":[18,"M",0.25], // Vc2.i The harbour without a master
+ "s509":[18,"L",0.25], // Vc3.i Osraige's ratification
+ "s509-p2":[18,"L",0.25], // Vc3.ii Cashel's ratification
+ "s509-p3":[18,"L",0.25], // Vc3.iii Dál Cais's ratification
+ "s509-p4":[18,"L",0.25], // Vc3.iv Déisi's ratification
+ "s509-p5":[18,"L",0.25], // Vc3.v Iarmumu's ratification
+ "s509-p6":[18,"L",0.25], // Vc3.vi Corcu Loígde's ratification
+ "s509-p7":[18,"L",0.25], // Vc3.vii Luimnech's ratification
+ "s509-p8":[18,"L",0.25], // Vc3.viii Port Láirge's ratification
+ "s509-p9":[18,"L",0.25], // Vc3.ix Corcaigh's ratification
+ "s510":[18,"M",0.25], // Vd1.i The broken tribute
+ "s511":[18,"L",0.25], // Vd2.i The oath-vault threshold
+ "s511-d1":[18,"L",0.25], // Vd2.ii Follow the trail
+ "s511-d2":[18,"M",0.5], // Vd2.iii The tablets of tribute
+ "s511-d3":[18,"L",0.25], // Vd2.iv The unspoken name
+ "s511-d4":[18,"H",1], // Vd2.v The binder of the cairn
+ "s511-d5":[18,"L",0.25], // Vd2.vi Expedition resolution
+ "s512":[18,"L",0.25], // Vd3.i Uisneach's ratification
+ "s512-p2":[18,"L",0.25], // Vd3.ii Cairn March's ratification
+ "s513":[19,"M",0.5], // Ve1.i The unbound captain
+ "s514":[19,"0",1], // Ve2.i The northwestern sea mandate
+ "s514-w1m":[19,"0",1], // Ve2.ii The muster of hulls · Commanded move 1
+ "s514-w1b":[19,"H",0.125], // Ve2.iii The muster of hulls · Contact & assessment 1
+ "s514-w2m":[19,"0",1], // Ve2.iv The disputed tide · Commanded move 2
+ "s514-w2b":[19,"H",0.125], // Ve2.v The disputed tide · Contact & assessment 2
+ "s514-w3m":[19,"0",1], // Ve2.vi The unbound sail · Commanded move 3
+ "s514-w3b":[19,"H",0.125], // Ve2.vii The unbound sail · Contact & assessment 3
+ "s514-w4m":[19,"0",1], // Ve2.viii The last northern tide · Commanded move 4
+ "s514-w4b":[19,"H",0.125], // Ve2.ix The last northern tide · Contact & assessment 4
+ "s515":[19,"M",0.5], // Ve3.i The shoreward watch
+ "s516":[19,"0",1], // Vf1.i The gate watch mandate
+ "s516-w1m":[19,"0",1], // Vf1.ii The landing warrants · Commanded move 1
+ "s516-w1b":[19,"H",0.125], // Vf1.iii The landing warrants · Contact & assessment 1
+ "s516-w2m":[19,"0",1], // Vf1.iv The fortress provisions · Commanded move 2
+ "s516-w2b":[19,"H",0.125], // Vf1.v The fortress provisions · Contact & assessment 2
+ "s516-w3m":[19,"0",1], // Vf1.vi The gate of witnesses · Commanded move 3
+ "s516-w3b":[19,"H",0.125], // Vf1.vii The gate of witnesses · Contact & assessment 3
+ "s516-w4m":[19,"0",1], // Vf1.viii The last fortress watch · Commanded move 4
+ "s516-w4b":[19,"H",0.125], // Vf1.ix The last fortress watch · Contact & assessment 4
+ "s517":[19,"M",0.5], // Vf2.i The gates' account
+ "s518":[19,"M",0.5], // Vf3.i The saltglass record
+ "s519":[20,"0",1], // Vg1.i The oath we refuse
+ "s519-w1m":[20,"0",1], // Vg1.ii The mortal muster · Commanded move 1
+ "s519-w1b":[20,"H",0.25], // Vg1.iii The mortal muster · Contact & assessment 1
+ "s520":[20,"0",1], // Vg2.i The entrance to the sealed sea-vault
+ "s520-x1":[20,"M",0.5], // Vg2.vii Crossing the Silver Road
+ "s520-d1":[20,"L",0.5], // Vg2.ii Follow the trail
+ "s519-w2m":[20,"0",1], // Vg1.iv The guarded threshold · Commanded move 2
+ "s519-w2b":[20,"H",0.25], // Vg1.v The guarded threshold · Contact & assessment 2
+ "s520-d2":[20,"M",1], // Vg2.iii The watchers of the threshold
+ "s519-w3m":[20,"0",1], // Vg1.vi The long twilight · Commanded move 3
+ "s519-w3b":[20,"H",0.25], // Vg1.vii The long twilight · Contact & assessment 3
+ "s520-d3":[20,"L",0.5], // Vg2.iv The three freely spoken oaths
+ "s520-x2":[20,"M",0.5], // Vg2.viii The Anchor of Sovereignty
+ "s520-x3":[20,"M",0.5], // Vg2.ix The Anchor of Remembrance
+ "s520-x4":[20,"M",0.5], // Vg2.x The Anchor of Divine Flame
+ "s520-d4":[20,"H",2], // Vg2.v The Eye of Balor
+ "s520-xr":[20,"L",1], // Vg2.xi The last witness
+ "s520-x5":[20,"M",0.5], // Vg2.xii The doors we must close
+ "s520-d5":[20,"L",0.5], // Vg2.vi The fate of the Eye
+ "s519-w4m":[20,"0",1], // Vg1.viii The closing of the gate · Commanded move 4
+ "s519-w4b":[20,"H",0.25], // Vg1.ix The closing of the gate · Contact & assessment 4
+ "s521":[20,"L",1], // Vg3.i What survived the gaze
+ "s522":[20,"L",1], // Vh1.i The inheritance of the three offices
+ "s523":[20,"L",1], // Vh2.i The last account of the crowns
+ "s524":[20,"H",1], // Vh3.i The crown after the twilight
+};
+const roles=["Crown","Voice","Sacred Flame"],need=(x,msg)=>{if(!x)throw Error(msg)};
+function enabled(c){return !!(c?.manuscript?.id==="crowns-of-eire"&&(c.xpVersion===1||c.manuscript.feudRevision))}
+function migrate(c){if(c?.manuscript?.id!=="crowns-of-eire"||c.xpVersion===1)return false;c.xpVersion=1;c.xpAdvances??=[];return true}
+function plan(c,s){
+ if(!enabled(c)||!s)return null;
+ let row=audit[s.id];
+ // Historical retired beats are preserved without rewriting or retroactive XP.
+ if(!row)return {tier:"0",level:1,units:0,per:0,mode:"none",note:"Legacy or unaudited beat; no automatic XP. GM may adjudicate a specific accomplishment."};
+ let [level,tier,units]=row,mode=tier==="sport"?"sport":tier==="personal"?"personal":tier==="0"?"none":"party",per=mode==="party"?Math.floor(budgets[level]["LMH".indexOf(tier)]*units):mode==="personal"?budgets[level][0]:0;
+ return {level,tier,units,per,mode,note:mode==="sport"?"Existing individual sport and training rewards (no double credit).":mode==="none"?"Preparation, routine roleplay, or part of an objective awarded elsewhere.":mode==="personal"?"Personal achievement; officeholder only.":({L:"Low",M:"Moderate",H:"High"}[tier]+" encounter"+(units!==1?" × "+units+" linked-objective share/equivalents":"")+" at planned level "+level+".")};
+}
+function grade(o){
+ let k=o?.id||"";if(["decline","unavailable","refuse","adjourn","unresolved","fled","defeated","battle-lost","battle-clear-failed","move-contact","move-clear","move-bare"].includes(k))return 0;
+ if(["open","relief","return","peaceful","captured","lethal-secured","all-slain","battle-won","battle-clear"].includes(k))return 1;
+ if(["conditional","battle-limited","battle-clear-limited","charter-support","lethal"].includes(k))return .5;
+ let g=o?.when==="any"?k:o?.when||k;
+ return ["strong","success","graded-success","graded-major","Major success","Success"].includes(g)?1:["weak","graded-minor","Minor success","Minor Success"].includes(g)?.5:0;
+}
+function sportXP(s,o){return s.id==="s105-wrestle"?({strong:50,weak:30,failure:15}[o.id]||0):({strong:50,success:30,weak:15,failure:5,"major-failure":5}[o.id]||0)}
+function forecast(c,s,o,r=c.scenes[s.id]){
+ let p=plan(c,s);if(!p)return null;
+ let f=grade(o),mode=p.mode,who=mode==="personal"?roles.indexOf(s.saga):null;
+ if(mode==="sport")return {...p,pool:sportXP(s,o),who:s.ballBeat?.actor??0,mode};
+ if(s.id==="s103-closure"&&o.id==="weak")f=1; // actual sacred rite completed
+ if(s.id==="s106-feud"){
+  if(o.id==="strong"){mode="personal";who=0}
+  const combat=r?.feudCombat;
+  if(combat&&combat.grade===o.id)f=combat.result==="won"?1:combat.result==="held"?.5:["strong","success"].includes(o.id)?.5:0;
+  else f=["strong","success"].includes(o.id)?1:.5;
+ }
+ let pool=Math.floor(p.per*(mode==="party"?3:mode==="personal"?1:0)*f);
+ return {...p,mode,who,pool,f};
+}
+function annotate(c,s){if(!enabled(c))return s;return {...s,xpPlan:plan(c,s),outcomes:s.outcomes.map(o=>({...o,xpMechanical:forecast(c,s,o)}))}}
+function eligiblePCs(st){return st.characters.map((p,i)=>({p,i})).filter(({p})=>p.sheet?.runtime.status==="Active").map(({i})=>i)}
+function allies(c,w,st,s){
+ let root=s.parentId||s.id,ids=new Set([...(c.companions?.[root]||[]).map(x=>x.person)]);
+ // Named people taking part may be substantial assistants; include those actually available.
+ for(let n of s.npcs||[]){let p=w.people.find(q=>q.name===n||q.id===n);if(p)ids.add(p.id)}
+ let inquiry=c.scenes["s105-levy"]?.inquiryPlan;if(s.id==="s106-inquiry"&&inquiry?.person)ids.add(inquiry.person);
+ return w.people.filter(p=>ids.has(p.id)&&p.sheet&&Politics.active(p)&&!p.courtDeparted&&!st.characters.some(x=>x.officePerson===p.id)).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function prepare(c,w,st,s,o,opt,actor,omit){
+ let p=forecast(c,s,o);if(!p)return null;
+ if(p.mode==="sport")return {...p,source:"sport",pcs:[p.who],npcs:[],reason:"Existing separate competition award."};
+ let explicit=opt?.total!==undefined&&opt.total!=="",reason=String(opt?.reason||"").trim(),pool=omit?0:explicit?Number(opt.total):p.pool;
+ need(Number.isInteger(pool)&&pool>=0&&pool<=10000000,"Enter a valid whole encounter XP pool.");need(!explicit||reason,"Record the reason for an XP adjustment (e.g. actual creature XP).");
+ let actual=eligiblePCs(st),defaultPCs=p.mode==="personal"?actual.filter(i=>i===(p.who>=0?p.who:actor)):p.mode==="party"?actual:[];
+ let pcs=opt?.pcs!==undefined?opt.pcs:defaultPCs,npcs=opt?.npcs||[];
+ need(Array.isArray(pcs)&&pcs.every(i=>Number.isInteger(i)&&actual.includes(i))&&new Set(pcs).size===pcs.length,"Select available PC participants.");
+ let allowed=allies(c,w,st,s).map(p=>p.id);
+ need(Array.isArray(npcs)&&npcs.every(i=>allowed.includes(i))&&new Set(npcs).size===npcs.length,"Choose actually available NPC assistants.");
+ if(p.mode==="personal")need(pcs.length<=1&&pcs.every(i=>i===(p.who>=0?p.who:actor))&&!npcs.length,"This is an exclusive personal encounter.");
+ if(pool&&p.mode==="none"&&!explicit)pool=0;
+ if(pool&&!pcs.length&&!npcs.length){need(!opt||!actual.length,"Select an actual XP participant or set the XP override to zero.");pool=0;} // no eligible participant = no XP, never invent a recipient
+ return {...p,pool,pcs,npcs,source:explicit?"GM adjustment":"authored",reason:reason||(omit?"Consequences omitted.":p.note)};
+}
+function advance(c,w,st){
+ if(!enabled(c))return [];
+ let changes=[];c.xpAdvances??=[];
+ for(let pc of st.characters){let sh=pc.sheet;if(!sh||sh.runtime.status!=="Active")continue;
+  while(sh.build.level<20&&sh.runtime.xp>=CharacterData.XP[sh.build.level]){
+   let old=sh.build.level,b=CharacterEngine.advanceDraft(sh);sh=CharacterEngine.initSheet(b,sh);pc.sheet=sh;pc.level=b.level;
+   let change={name:b.name,person:pc.officePerson||"",level:b.level,tick:w.tick,xp:sh.runtime.xp};
+   CharacterEngine.note(sh,w.tick,"XP threshold reached: level "+b.level+" ("+sh.runtime.xp+" XP). Review new build choices.");
+   c.xpAdvances.push(change);changes.push(change);c.history.unshift({tick:w.tick,text:b.name+" advanced from level "+old+" to "+b.level+" by XP."});
+  }
+ }
+ CampaignEngine.syncPartyToWorld(st,w);return changes;
+}
+function credit(c,w,st,record,p,reason){
+ if(record.xpAward||!p)return;
+ // Earlier scene effects and game rewards update persistent NPC records; use their latest sheets.
+ CampaignEngine.syncPartyFromWorld(st,w);
+ let recipients=[],pool=p.pool;
+ if(p.source==="sport"){
+  let g=record.gameReward,wrestle=record.wrestlingResult,actor=p.pcs[0],pc=st.characters[actor];
+  if(pc?.sheet)recipients.push({name:pc.sheet.build.name,person:pc.officePerson||"",actor,xp:g?.xp??wrestle?.xp??0});
+  for(let entry of record.competitors||[])recipients.push({name:entry.name,person:entry.person,xp:entry.xp||0});
+  pool=recipients.reduce((sum,x)=>sum+x.xp,0);
+ }else{
+  let count=p.pcs.length+p.npcs.length,xp=count?Math.floor(pool/count):0;
+  for(let actor of p.pcs){let pc=st.characters[actor],sh=pc.sheet;sh.runtime.xp+=xp;if(xp)CharacterEngine.note(sh,w.tick,reason+" · +"+xp+" XP");recipients.push({name:sh.build.name,person:pc.officePerson||"",actor,xp});}
+  for(let id of p.npcs){let npc=Politics.person(w,id);npc.sheet.runtime.xp+=xp;if(xp)CharacterEngine.note(npc.sheet,w.tick,reason+" · +"+xp+" XP");recipients.push({name:npc.name,person:id,xp});}
+ }
+ record.xpAward={pool,source:p.source,reason:p.reason,recipients,tick:w.tick};
+ let levels=advance(c,w,st);if(levels.length)record.xpAward.advances=levels;
+}
+function opportunityValue(c,st,r){if(!enabled(c)||!r?.offer)return null;let d=CampaignEngine.current(c),actor=st.characters.findIndex(p=>p.officePerson===r.actor);if(actor<0)return null;let level=d?.section.level||st.characters[actor].sheet.build.level, saga=!!r.offer.sagaId;
+ if(!saga&&r.offer.kind!=="Adventure")return null;
+ // Authored saga is minor personal achievement; repeatable domain actions are not XP sources.
+ let value=budgets[level][saga?0:1],o=saga?r.saga.outcomes.find(o=>o.id===r.sagaOutcome):{id:r.outcome};
+ let f=grade(o);return {pool:Math.floor(value*f),pcs:[actor],npcs:[],source:"authored",reason:saga?"Personal saga achievement.":"Completed personal expedition."};
+}
+function opportunity(c,w,st,r){if(r?.status!=="Complete"||r.xpAward||!enabled(c))return;let p=opportunityValue(c,st,r);if(p){credit(c,w,st,r,p,r.offer.title);r.hidden=(r.hidden||"")+" XP awarded: "+p.pool+" to the participating officeholder.";}}
+function valid(c){if(!enabled(c))return true;let a=[...Object.values(c.scenes||{}),...(c.opportunities||[])];return a.every(r=>!r.xpAward||r.status==="Resolved"||r.status==="Complete")&&a.every(r=>{let x=r.xpAward;return !x||Number.isInteger(x.pool)&&x.pool>=0&&Array.isArray(x.recipients)&&x.recipients.every(q=>Number.isInteger(q.xp)&&q.xp>=0&&typeof q.name==="string")&&x.recipients.reduce((n,q)=>n+q.xp,0)<=x.pool})}
+return {audit,budgets,enabled,migrate,plan,grade,forecast,annotate,eligiblePCs,allies,prepare,credit,advance,opportunityValue,opportunity,valid};
+})();
+
 const CampaignEngine=(()=>{
 const D=DomainEngine,E=CharacterEngine,C=CharacterData;
 const fail=m=>{throw Error(m)},need=(ok,m)=>{if(!ok)fail(m)},integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b,copy=D.copy,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -73,10 +486,10 @@ let expected=1;for(let b of m.books){checkId(b.id);need(nonempty(b.title)&&typeo
 for(let ch of sec.chapters){checkId(ch.id);need(nonempty(ch.title)&&typeof ch.summary==="string"&&Array.isArray(ch.scenes)&&ch.scenes.length,"Each seasonal chapter needs scenes.");for(let s of sceneSteps(ch.scenes)){checkId(s.id);need(!s.followups||Array.isArray(s.followups)&&s.followups.every(f=>f&&!f.followups),"Invalid nested progressions.");need(!s.progression||nonempty(s.progression.title)&&nonempty(s.progression.readAloud)&&nonempty(s.progression.action),"Invalid progression text.");need(nonempty(s.title)&&knownSite(s.site)&&strs(s.npcs||[])&&nonempty(s.readAloud)&&typeof s.description==="string"&&nonempty(s.gm)&&Array.isArray(s.dialogue)&&s.dialogue.every(d=>nonempty(d.speaker)&&nonempty(d.text)),"Scene needs player text, GM notes and dialogue.");need(!s.cards||Array.isArray(s.cards)&&s.cards.every(validCard)&&new Set(s.cards.map(k=>k.id)).size===s.cards.length,"Invalid scene cards.");need(!s.requires||Array.isArray(s.requires)&&s.requires.every(condOK),"Invalid scene condition.");let c=s.challenge;need(c&&["check","battle","choice"].includes(c.kind)&&nonempty(c.text),"Scene requires a specified challenge.");if(c.kind==="check"){need(["skill","ability","save"].includes(c.check)&&integer(c.dc,1,35),"Invalid check.");need(c.check==="skill"?Object.hasOwn(C.skills,c.skill):C.A.includes(c.skill),"Unknown ability or skill.");if(c.ability)need(C.A.includes(c.ability)&&c.check==="skill","Invalid alternate ability.");if(c.sequence)need(integer(c.sequence.successes,2,6)&&integer(c.sequence.failures,1,6)&&strs(c.sequence.tasks)&&c.sequence.tasks.length>=c.sequence.successes&&new Set(c.sequence.tasks).size===c.sequence.tasks.length,"Invalid extended check.");}if(c.kind==="battle")need(["personal","realm"].includes(c.scale)&&Array.isArray(c.enemies)&&c.enemies.length&&c.enemies.every(x=>nonempty(x.name)&&integer(x.count,1,999)),"Battle requires enemy roster and scale.");
 need(Array.isArray(s.outcomes)&&s.outcomes.length>=2,"Scene needs at least two outcomes.");let outIds=new Set();for(let o of s.outcomes){need(id(o.id)&&!outIds.has(o.id)&&nonempty(o.label)&&nonempty(o.player)&&typeof o.gm==="string"&&["success","strong","weak","failure","major-failure","any"].includes(o.when)&&(!o.manual||strs(o.manual))&&Array.isArray(o.effects),"Invalid scene outcome.");outIds.add(o.id);o.effects.forEach(validateEffect)}if(c.kind==="check")need(["success","failure"].every(k=>s.outcomes.some(o=>o.when===k||o.when==="any"||(k==="success"&&["strong","weak"].includes(o.when)))),"Check scene needs success and failure paths.");
 }}}}return true}
-function create(m){validateManuscript(m);return {version:1,calendarV2:typeof CampaignCalendar!=="undefined"&&m.id==="crowns-of-eire",activityRelease:true,releaseVersion:2,manuscript:copy(m),index:-1,chapters:{},scenes:{},awards:{},flags:{},tracks:Object.fromEntries(Object.entries(trackDefs).map(([k,v])=>[k,v.initial])),accords:{},history:[],pending:null,finished:false,settings:{assisted:true,review:false,rest:true}}}
+function create(m){validateManuscript(m);return {version:1,...(m.id==="crowns-of-eire"&&m.feudRevision?{xpVersion:1,xpAdvances:[]}:{}),calendarV2:typeof CampaignCalendar!=="undefined"&&m.id==="crowns-of-eire",activityRelease:true,releaseVersion:2,manuscript:copy(m),index:-1,chapters:{},scenes:{},awards:{},flags:{},tracks:Object.fromEntries(Object.entries(trackDefs).map(([k,v])=>[k,v.initial])),accords:{},history:[],pending:null,finished:false,settings:{assisted:true,review:false,rest:true}}}
 function current(c){return sceneRows(c.manuscript)[c.index]||null}
 function append(c,w,text){c.history.unshift({tick:w.tick,text:String(text)});c.history=c.history.slice(0,1200);D.report(w,"Chronicle · "+text)}
-function validate(c,w){try{if(!c||c.version!==1)return false;if(typeof ChapterOne!=="undefined"&&!ChapterOne.validate(c,w))return false;if(typeof DomainOpportunities!=="undefined"&&!DomainOpportunities.validate(c,w))return false;validateManuscript(c.manuscript);if(c.flagHistory)need(Array.isArray(c.flagHistory)&&c.flagHistory.every(h=>h&&id(h.key)&&(h.value===null||["string","number","boolean"].includes(typeof h.value))&&integer(h.tick,0,1e9)&&typeof h.reason==="string"),"Invalid narrative history.");if(c.tracks)need(Object.keys(c.tracks).length===Object.keys(trackDefs).length&&Object.keys(trackDefs).every(k=>integer(c.tracks[k],0,5)),"Bad Chronicle variables.");let rows=sceneRows(c.manuscript);if(!integer(c.index,-1,rows.length-1)||!c.chapters||!c.scenes||!c.awards||!c.flags||!c.accords||!Array.isArray(c.history)||typeof c.finished!=="boolean"||!c.settings||!["assisted","review","rest"].every(k=>typeof c.settings[k]==="boolean"))return false;for(let i=0;i<=c.index;i++){let x=c.chapters[rows[i].chapter.id];need(x&&(i===c.index||x.status==="Complete"),"Missing prior chapter.");}
+function validate(c,w){try{if(!c||c.version!==1||!CampaignXP.valid(c))return false;if(typeof ChapterOne!=="undefined"&&!ChapterOne.validate(c,w))return false;if(typeof DomainOpportunities!=="undefined"&&!DomainOpportunities.validate(c,w))return false;validateManuscript(c.manuscript);if(c.flagHistory)need(Array.isArray(c.flagHistory)&&c.flagHistory.every(h=>h&&id(h.key)&&(h.value===null||["string","number","boolean"].includes(typeof h.value))&&integer(h.tick,0,1e9)&&typeof h.reason==="string"),"Invalid narrative history.");if(c.tracks)need(Object.keys(c.tracks).length===Object.keys(trackDefs).length&&Object.keys(trackDefs).every(k=>integer(c.tracks[k],0,5)),"Bad Chronicle variables.");let rows=sceneRows(c.manuscript);if(!integer(c.index,-1,rows.length-1)||!c.chapters||!c.scenes||!c.awards||!c.flags||!c.accords||!Array.isArray(c.history)||typeof c.finished!=="boolean"||!c.settings||!["assisted","review","rest"].every(k=>typeof c.settings[k]==="boolean"))return false;for(let i=0;i<=c.index;i++){let x=c.chapters[rows[i].chapter.id];need(x&&(i===c.index||x.status==="Complete"),"Missing prior chapter.");}
 for(let [key,r] of Object.entries(c.chapters)){let ix=rows.findIndex(x=>x.chapter.id===key);need(ix>=0&&ix<=c.index&&integer(r.start,0,1e9)&&integer(r.end,r.start+12,1e9)&&r.end%12===0&&r.start%12===0&&["Open","Complete"].includes(r.status),"Bad chapter state.");}
 for(let [key,r] of Object.entries(c.scenes)){let row=rows.find(x=>x.chapter.scenes.some(s=>s.id===key)),s=row?.chapter.scenes.find(x=>x.id===key);need(s&&c.chapters[row.chapter.id]&&["Revealed","Resolved","Skipped","Pending"].includes(r.status),"Bad scene state.");if(r.narrativeFlags)need(typeof r.narrativeFlags==="object"&&!Array.isArray(r.narrativeFlags)&&Object.values(r.narrativeFlags).every(v=>["string","number","boolean"].includes(typeof v)),"Invalid frozen narrative state.");if(r.cards)need(strs(r.cards)&&new Set(r.cards).size===r.cards.length&&r.cards.every(k=>s.cards?.some(x=>x.id===k)),"Invalid card release state.");if(r.status==="Resolved")need(story(c,s).outcomes.some(o=>o.id===r.outcome)&&typeof r.note==="string","Bad outcome state.");if(r.roll)need(integer(r.roll.actor,0,2)&&integer(r.roll.die,1,20)&&Number.isInteger(r.roll.total)&&typeof r.roll.passed==="boolean","Bad roll state.");if(r.rolls)need(Array.isArray(r.rolls)&&r.rolls.length<=12&&r.rolls.every(q=>integer(q.actor,0,2)&&integer(q.die,1,20)&&Number.isInteger(q.total)&&typeof q.passed==="boolean"),"Bad extended roll state.")}
 for(let [k,x] of Object.entries(c.awards))need(rows.some(r=>r.section.id===k&&r.section.awardLevel===x.level)&&integer(x.tick,0,1e9),"Bad milestone.");
@@ -143,7 +556,7 @@ const birthrightBeats={
 function birthrightStory(s,out){if(s.id==="s103"&&s.chapterOneRevision)return out;let b=birthrightBeats[s.id];if(!b)return out;return {...out,gm:out.gm+" "+b.note,beatNotes:[...(out.beatNotes||[]),b.note],outcomes:out.outcomes.map(o=>({...o,effects:[...o.effects,...(b.crisis&&(b.when==="any"||o.id===b.when)?[{type:"crisis",crisis:b.crisis,owner:b.owner,province:b.province,person:b.person,reason:b.reason}]:[])]}))}}
 function relationshipStory(c,s,out){if(c.manuscript.id!=="crowns-of-eire")return out;return birthrightStory(s,{...out,outcomes:out.outcomes.map(o=>({...o,effects:[...o.effects,...reactionEffects(s,o)]}))})}
 function syncCampaignRS(c,w){if(c.rsMigrated||c.manuscript.id!=="crowns-of-eire")return;c.rsMigrated=true;let crown=byCode(w,"$crown");for(let [code,a] of Object.entries(c.accords||{})){let d=byCode(w,code);if(!a.rsRecorded&&d&&crown&&d!==crown){DomainNPC.shiftRS(w,d.id,crown.id,a.status==="ratified"?2:a.status==="pledged"?1:a.status==="withdrawn"?-2:-1,"Previously confirmed compact · "+a.status);a.rsRecorded=true}}for(let row of sceneRows(c.manuscript))for(let s of row.chapter.scenes){let r=c.scenes[s.id];if(r?.status!=="Resolved"||r.omitEffects||r.rsRecorded)continue;let o=story(c,s).outcomes.find(o=>o.id===r.outcome);if(!o)continue;for(let e of o.effects.filter(e=>e.type==="rs"))DomainNPC.shiftRS(w,requireDomain(w,e.from).id,requireDomain(w,e.to).id,e.delta,"Previously confirmed · "+s.title);r.rsRecorded=true}}
-function story(c,s){let out=baseDynamicStory(c,s);if(c.calendarV2&&s.id==="s105"){out={...out,description:out.description?.replace(/summer gathering/,"harvest gathering")};}if(c.calendarV2&&s.id==="s224"){out={...out,description:out.description?.replace(/Two more years have passed\./,"Years of eastern diplomacy and development have led to this assembly." )};if(out.progression)out.progression={...out.progression,description:out.progression.description?.replace(/Two more years have passed\./,"Years of eastern diplomacy and development have led to this assembly.")};}if(typeof StrategicCampaign!=="undefined")out=StrategicCampaign.decorate(c,s,out);if(typeof CampaignWar!=="undefined")out=CampaignWar.decorate(c,s,out);let result=gradedStory(relationshipStory(c,s,typeof CampaignDungeon!=="undefined"?CampaignDungeon.decorate(c,s,out):out));let absent=c.scenes[s.id]?.unavailableCast||[];if(absent.length){let names=absent.join(", "),mentions=t=>absent.some(name=>String(t||"").includes(name)),neutral="The people actually present put their testimony before the company. Any absent court or witness must answer through a verified representative or surviving record.";result={...result,npcs:(result.npcs||[]).filter(n=>!absent.includes(n)),readAloud:mentions(result.readAloud)?neutral:result.readAloud,description:result.description+" Confirm actual attendance; absent witnesses cannot make personal promises.",progression:result.progression?{...result.progression,readAloud:mentions(result.progression.readAloud)?neutral:result.progression.readAloud}:result.progression,beatNotes:[...(result.beatNotes||[]),"Unavailable cast at release: "+names+". Use an authorised representative or verified record; do not assign dialogue or commitments to an absent person. Original suggested dialogue remains GM reference."]};}if(typeof CampaignFinale!=="undefined")result=CampaignFinale.decorate(c,s,result);result=typeof CampaignRevision!=="undefined"?CampaignRevision.decorate(c,s,result):result;return typeof ChapterOne!=="undefined"?ChapterOne.decorate(c,s,result):result}
+function story(c,s){let out=baseDynamicStory(c,s);if(c.calendarV2&&s.id==="s105"){out={...out,description:out.description?.replace(/summer gathering/,"harvest gathering")};}if(c.calendarV2&&s.id==="s224"){out={...out,description:out.description?.replace(/Two more years have passed\./,"Years of eastern diplomacy and development have led to this assembly." )};if(out.progression)out.progression={...out.progression,description:out.progression.description?.replace(/Two more years have passed\./,"Years of eastern diplomacy and development have led to this assembly.")};}if(typeof StrategicCampaign!=="undefined")out=StrategicCampaign.decorate(c,s,out);if(typeof CampaignWar!=="undefined")out=CampaignWar.decorate(c,s,out);let result=gradedStory(relationshipStory(c,s,typeof CampaignDungeon!=="undefined"?CampaignDungeon.decorate(c,s,out):out));let absent=c.scenes[s.id]?.unavailableCast||[];if(absent.length){let names=absent.join(", "),mentions=t=>absent.some(name=>String(t||"").includes(name)),neutral="The people actually present put their testimony before the company. Any absent court or witness must answer through a verified representative or surviving record.";result={...result,npcs:(result.npcs||[]).filter(n=>!absent.includes(n)),readAloud:mentions(result.readAloud)?neutral:result.readAloud,description:result.description+" Confirm actual attendance; absent witnesses cannot make personal promises.",progression:result.progression?{...result.progression,readAloud:mentions(result.progression.readAloud)?neutral:result.progression.readAloud}:result.progression,beatNotes:[...(result.beatNotes||[]),"Unavailable cast at release: "+names+". Use an authorised representative or verified record; do not assign dialogue or commitments to an absent person. Original suggested dialogue remains GM reference."]};}if(typeof CampaignFinale!=="undefined")result=CampaignFinale.decorate(c,s,result);result=typeof CampaignRevision!=="undefined"?CampaignRevision.decorate(c,s,result):result;return CampaignXP.annotate(c,typeof ChapterOne!=="undefined"?ChapterOne.decorate(c,s,result):result)}
 function baseDynamicStory(c,s){let out=baseStory(c,s);if(c.manuscript.id==="crowns-of-eire"&&typeof CourtPersonnel!=="undefined")out=CourtPersonnel.decorate(s,out);let ctx=c.scenes[s.id]?.realmContext;if(ctx){out={...out,description:[out.description,ctx.text].filter(Boolean).join(" "),beatNotes:[...(out.beatNotes||[]),...(ctx.war?["Secure actual safe conduct or substitute an authorised representative; no treaty is presumed."]:[])]};out.narrativeModifiers=ctx.mods;out.narrativeModifier=Math.max(-3,Math.min(3,ctx.mods.reduce((n,m)=>n+m.value,0)));let base=out.outcomes.find(o=>o.id==="weak");if(base&&s.challenge.kind==="check"&&ctx.mods.some(m=>m.value>0)){let label=ctx.courtSupport?"Call on a loyal court specialist":ctx.trade?"Call on established trade contacts":ctx.source?"Consult the charter’s sacred keepers":"Call on loyal local witnesses";out.outcomes=[...out.outcomes,{...copy(base),id:"charter-support",label,responseLabel:label+" — Minor Success",gm:"Requires the recorded satisfactory check with actual assistance. "+base.gm}];}}let flags=narrativeFlags(c,s),rules=branchRules(c).filter(([target,key,value])=>target===s.id&&flags[key]===value);if(!rules.length)return out;let openingFlags=new Set(["s103:witnessTrail","s104:witnessSafe","s106:witnessSafe","s108:fairGuarantee","s114:borderCase","s116:crossingOpen","s119:borderSettled","s123:justice","s124:fosterOath"]),isOpening=x=>!s.parentId&&openingFlags.has(s.id+":"+x[1]),publicRule=x=>{if(!/^saga/.test(x[1]))return true;let source=(c.flagHistory||[]).find(h=>h.key===x[1]&&h.value===x[2]);return !!source&&(c.opportunities||[]).some(r=>r.offer?.sagaId===source.scene&&r.shared);},openingTexts=rules.filter(x=>isOpening(x)&&publicRule(x)).map(x=>x[3]).filter(Boolean),texts=rules.filter(x=>!isOpening(x)&&publicRule(x)).map(x=>x[3]).filter(Boolean),gm=rules.flatMap(x=>publicRule(x)?[x[4]]:[x[4],x[3]+" (Private saga context: do not disclose without assent.)"]).filter(Boolean),modifiers=[...(out.narrativeModifiers||[]),...rules.filter(x=>x[5]).map(x=>({flag:x[1],label:flagLabel(x[1]),value:x[5]}))],outcomes=out.outcomes.slice();
 for(let [,key,value,,,delta,option] of rules){if(!option)continue;let [id,label,player,base]=option,original=outcomes.find(x=>x.id===base);if(original&&!outcomes.some(x=>x.id===id))outcomes.push({...copy(original),id,label,responseLabel:label,player,when:"any",gm:"Conditional approach · "+flagLabel(key)+". Confirm the stated result was actually achieved. "+original.gm});}
 let mod=Math.max(-3,Math.min(3,modifiers.reduce((a,x)=>a+x.value,0)));return {...out,progression:out.progression?{...out.progression,description:[out.progression.description,...texts].filter(Boolean).join(" ")}:out.progression,description:[out.description,...openingTexts,...(out.progression?[]:texts)].filter(Boolean).join(" "),beatNotes:[...(out.beatNotes||[]),...gm],outcomes,narrativeModifiers:modifiers,narrativeModifier:out.challenge.kind==="check"?mod:0,branchFlags:rules.map(x=>x[1])}}
@@ -212,10 +625,10 @@ case "npcNote":{let p=requirePerson(w,e.person);if(p.sheet){p.sheet.runtime.note
 case "balor":{let p=requirePerson(w,"Balor of the Evil Eye");if(e.status==="defeated")Politics.setStatus(w,p.id,"Dead");else if(e.status==="sealed"&&p.status!=="Dead")Politics.setStatus(w,p.id,"Imprisoned");c.flags.balor=p.status==="Dead"?"defeated":e.status;break}
 }return true}
 function applySagaEffects(c,w,st,s,out,actor){let reason="Personal saga · "+s.title+" — "+outcomeName(out);for(let e of out.effects){if(e.type==="npcNote"&&!Politics.active(person(w,e.person)))continue;apply(c,w,st,e,actor,reason);if(e.type==="flag"){c.flagHistory??=[];c.flagHistory.unshift({key:e.flag,value:e.value,tick:w.tick,scene:s.id,outcome:out.id,reason})}}syncPartyToWorld(st,w);return true}
-function resolve(c,w,st,sceneId,outcomeId,{actor=null,note="",override=false,confirmed=false,omitEffects=false,publish=undefined,combatRecord=null,ballPosition=null}={}){let row=current(c),s=row?.chapter.scenes.find(x=>x.id===sceneId),r=c.scenes[sceneId];need(confirmed&&!c.pending&&s&&r?.status==="Revealed","Confirm the revealed scene outcome.");if(s.warBeat)need(r.warData?.outcome===outcomeId&&!omitEffects,"Execute and resolve the military beat through the Domain Engine.");if(s.dungeonBeat?.step===5)need(!omitEffects,"Choose the actual expedition outcome; its recovery consequences cannot be omitted.");if(s.chapterOneRevision)need(!omitEffects,"Record the actual opening chapter outcome.");if(s.feudRevision&&s.id==="s106-feud")need(r.feudCombat?.grade===outcomeId,"Record the required combat corresponding to the containment outcome before resolving.");if(s.otherworldBeat)need(!omitEffects,"Otherworld choices must record their actual consequence.");if(s.id==="s524"&&c.manuscript.id==="crowns-of-eire")need(!omitEffects,"The final constitutional settlement must match the actual outcome; select an available ending.");lockNarrative(c,s,r);if(typeof CampaignFinale!=="undefined")CampaignFinale.prepare(c,w,s);s=story(c,s);let o=s.outcomes.find(o=>o.id===outcomeId);need(o,"Select an available outcome for this narrative state.");if(r.roll&&(!s.challenge.sequence||actor===null))actor=r.roll.actor;if(s.tailtiu?.rivalry){let rival=person(w,"Suibne Boyne"),friend=person(w,s.tailtiu.guest),present=Politics.active(rival)&&!rival.courtDeparted&&Politics.active(friend)&&!friend.courtDeparted;need(outcomeId==="unavailable"?!present||r.unavailableCast?.some(n=>n===rival?.name||n===friend?.name):present,"Record an unavailable encounter if either NPC is absent.");need(outcomeId==="decline"?!r.roll:outcomeId==="unavailable"||!!r.roll?.opposition||override&&nonempty(note),"Record the opposed roll or a GM’s tabletop adjudication if the Voice participates.");}if(Number.isInteger(s.oathActor))actor=s.oathActor;if(s.tailtiu?.wrestling){actor=0;let crown=Politics.person(w,st.characters[0]?.officePerson),rival=w.people.find(p=>p.name==="Suibne Boyne");need(outcomeId==="decline"||Politics.active(crown)&&crown.sheet?.runtime.hp>0&&Politics.active(rival)&&!rival.courtDeparted&&rival.sheet?.runtime.hp>0,"Both contestants must be available and able to wrestle.");}if(s.ballBeat){actor=s.ballBeat.actor;if(!r.roll&&ballPosition){let options=s.ballBeat.kind==="faith"?["tradition","church","pluralism","restraint"]:["probe","encourage","reject"];need(options.includes(ballPosition),"Invalid approach.");r.ballPosition=ballPosition;}}let mismatch=s.challenge.kind==="check"&&o.when!=="any"&&(!r.roll||!matching(o,r,s.challenge));need(!mismatch||override&&nonempty(note),"Check results must match the roll, or record a GM ruling.");need(!omitEffects||override&&nonempty(note),"Record a reason to omit the linked consequences.");if(actor!==null)need(integer(actor,0,2),"Invalid participant.");if(typeof CampaignDungeon!=="undefined"&&combatRecord)CampaignDungeon.recordCombat(st,w,s,combatRecord);let text=s.title+" — "+outcomeName(o);let applied=[];if(!omitEffects)for(let effect of o.effects){apply(c,w,st,effect,actor,text);if(effect.type==="relic"&&Heritage.rdef(effect.key)?.discoveryOnly){let def=Heritage.rdef(effect.key),relic=w.relics.find(x=>x.key===effect.key);r.relicAwards??=[];r.relicAwards.push({name:def.name,custodian:relic.custodian,personal:def.personal,strategic:def.strategic});}if(effect.type==="flag"){c.flagHistory??=[];c.flagHistory.unshift({key:effect.flag,value:effect.value,tick:w.tick,scene:s.id,outcome:o.id,reason:text})}applied.push(effect.type)}syncPartyToWorld(st,w);r.status="Resolved";if(typeof ChapterOne!=="undefined"&&c.companions?.[s.parentId||s.id])r.companionSnapshot=ChapterOne.roster(c,w,s.parentId||s.id).map(a=>Politics.person(w,a.person)?.name).filter(Boolean);r.rsRecorded=true;r.outcome=o.id;r.actor=actor;r.note=String(note);r.effects=applied;r.tick=w.tick;r.override=!!override;r.omitEffects=!!omitEffects;r.manual=(o.manual||[]).map(text=>({text,done:false}));if(typeof CampaignFinale!=="undefined"&&!omitEffects)CampaignFinale.complete(c,w,s,r);if(typeof CampaignRevision!=="undefined"&&!omitEffects)CampaignRevision.completed(c,w,s,r);if(typeof ChapterOne!=="undefined"&&!omitEffects)ChapterOne.completed(c,w,s,r,st);if(!omitEffects)Reputation.sceneComplete(c,w,st,s,r,o);if(publish===true){r.responsePublished=true;r.resultPublished=true}else if(publish===false)r.resultPublished=false;else if(r.responsePublished)r.resultPublished=true;append(c,w,text+(note?" · "+note:""));if(nextScene(c)&&(c.calendarV2?w.tick>=c.chapters[row.chapter.id].start+CampaignCalendar.sceneMonth(nextScene(c))*4:!c.sceneSeason||nextScene(c).parentId))reveal(c,w,st);return r}
+function resolve(c,w,st,sceneId,outcomeId,{actor=null,note="",override=false,confirmed=false,omitEffects=false,publish=undefined,combatRecord=null,ballPosition=null,xp=null}={}){let row=current(c),s=row?.chapter.scenes.find(x=>x.id===sceneId),r=c.scenes[sceneId];need(confirmed&&!c.pending&&s&&r?.status==="Revealed","Confirm the revealed scene outcome.");if(s.warBeat)need(r.warData?.outcome===outcomeId&&!omitEffects,"Execute and resolve the military beat through the Domain Engine.");if(s.dungeonBeat?.step===5)need(!omitEffects,"Choose the actual expedition outcome; its recovery consequences cannot be omitted.");if(s.chapterOneRevision)need(!omitEffects,"Record the actual opening chapter outcome.");if(s.feudRevision&&s.id==="s106-feud")need(r.feudCombat?.grade===outcomeId,"Record the required combat corresponding to the containment outcome before resolving.");if(s.otherworldBeat)need(!omitEffects,"Otherworld choices must record their actual consequence.");if(s.id==="s524"&&c.manuscript.id==="crowns-of-eire")need(!omitEffects,"The final constitutional settlement must match the actual outcome; select an available ending.");lockNarrative(c,s,r);if(typeof CampaignFinale!=="undefined")CampaignFinale.prepare(c,w,s);s=story(c,s);let o=s.outcomes.find(o=>o.id===outcomeId);need(o,"Select an available outcome for this narrative state.");if(r.roll&&(!s.challenge.sequence||actor===null))actor=r.roll.actor;if(s.tailtiu?.rivalry){let rival=person(w,"Suibne Boyne"),friend=person(w,s.tailtiu.guest),present=Politics.active(rival)&&!rival.courtDeparted&&Politics.active(friend)&&!friend.courtDeparted;need(outcomeId==="unavailable"?!present||r.unavailableCast?.some(n=>n===rival?.name||n===friend?.name):present,"Record an unavailable encounter if either NPC is absent.");need(outcomeId==="decline"?!r.roll:outcomeId==="unavailable"||!!r.roll?.opposition||override&&nonempty(note),"Record the opposed roll or a GM’s tabletop adjudication if the Voice participates.");}if(Number.isInteger(s.oathActor))actor=s.oathActor;if(s.tailtiu?.wrestling){actor=0;let crown=Politics.person(w,st.characters[0]?.officePerson),rival=w.people.find(p=>p.name==="Suibne Boyne");need(outcomeId==="decline"||Politics.active(crown)&&crown.sheet?.runtime.hp>0&&Politics.active(rival)&&!rival.courtDeparted&&rival.sheet?.runtime.hp>0,"Both contestants must be available and able to wrestle.");}if(s.ballBeat){actor=s.ballBeat.actor;if(!r.roll&&ballPosition){let options=s.ballBeat.kind==="faith"?["tradition","church","pluralism","restraint"]:["probe","encourage","reject"];need(options.includes(ballPosition),"Invalid approach.");r.ballPosition=ballPosition;}}let mismatch=s.challenge.kind==="check"&&o.when!=="any"&&(!r.roll||!matching(o,r,s.challenge));need(!mismatch||override&&nonempty(note),"Check results must match the roll, or record a GM ruling.");need(!omitEffects||override&&nonempty(note),"Record a reason to omit the linked consequences.");if(actor!==null)need(integer(actor,0,2),"Invalid participant.");let xpPlan=CampaignXP.prepare(c,w,st,s,o,xp,actor,omitEffects);if(typeof CampaignDungeon!=="undefined"&&combatRecord)CampaignDungeon.recordCombat(st,w,s,combatRecord);let text=s.title+" — "+outcomeName(o);let applied=[];if(!omitEffects)for(let effect of o.effects){apply(c,w,st,effect,actor,text);if(effect.type==="relic"&&Heritage.rdef(effect.key)?.discoveryOnly){let def=Heritage.rdef(effect.key),relic=w.relics.find(x=>x.key===effect.key);r.relicAwards??=[];r.relicAwards.push({name:def.name,custodian:relic.custodian,personal:def.personal,strategic:def.strategic});}if(effect.type==="flag"){c.flagHistory??=[];c.flagHistory.unshift({key:effect.flag,value:effect.value,tick:w.tick,scene:s.id,outcome:o.id,reason:text})}applied.push(effect.type)}syncPartyToWorld(st,w);r.status="Resolved";if(typeof ChapterOne!=="undefined"&&c.companions?.[s.parentId||s.id])r.companionSnapshot=ChapterOne.roster(c,w,s.parentId||s.id).map(a=>Politics.person(w,a.person)?.name).filter(Boolean);r.rsRecorded=true;r.outcome=o.id;r.actor=actor;r.note=String(note);r.effects=applied;r.tick=w.tick;r.override=!!override;r.omitEffects=!!omitEffects;r.manual=(o.manual||[]).map(text=>({text,done:false}));if(typeof CampaignFinale!=="undefined"&&!omitEffects)CampaignFinale.complete(c,w,s,r);if(typeof CampaignRevision!=="undefined"&&!omitEffects)CampaignRevision.completed(c,w,s,r);if(typeof ChapterOne!=="undefined"&&!omitEffects)ChapterOne.completed(c,w,s,r,st);if(!omitEffects)Reputation.sceneComplete(c,w,st,s,r,o);CampaignXP.credit(c,w,st,r,xpPlan,text);if(publish===true){r.responsePublished=true;r.resultPublished=true}else if(publish===false)r.resultPublished=false;else if(r.responsePublished)r.resultPublished=true;append(c,w,text+(note?" · "+note:""));if(nextScene(c)&&(c.calendarV2?w.tick>=c.chapters[row.chapter.id].start+CampaignCalendar.sceneMonth(nextScene(c))*4:!c.sceneSeason||nextScene(c).parentId))reveal(c,w,st);return r}
 function manualDone(c,w,sceneId,i,note){let r=c.scenes[sceneId];need(r?.status==="Resolved"&&r.manual?.[i]&&!r.manual[i].done&&nonempty(note),"Record how the manual consequence was adjudicated.");r.manual[i].done=true;r.manual[i].note=note;c.history.unshift({tick:w.tick,text:"Manual consequence · "+note});return true}
 function finishChapter(c,w,st){let row=current(c);need(row&&c.chapters[row.chapter.id].status==="Open"&&!c.pending&&!row.chapter.scenes.some(s=>c.scenes[s.id]?.status==="Revealed"),"Resolve the active scene.");need(!nextScene(c),"Reveal and resolve remaining eligible scenes.");for(let s of row.chapter.scenes)if(!c.scenes[s.id]||c.scenes[s.id].status==="Pending")c.scenes[s.id]={status:"Skipped"};c.chapters[row.chapter.id].status="Complete";append(c,w,"Completed "+row.chapter.title)}
-function advancePCs(c,w,st,row){if(!row.last||c.awards[row.section.id])return;let goal=row.section.awardLevel,list=[];for(let pc of st.characters){let s=pc.sheet;if(!s||s.runtime.status!=="Active")continue;if(s.build.level<goal&&s.build.level<20){let next=E.advanceDraft(s),n=E.initSheet(next,s);pc.sheet=n;pc.level=n.build.level;E.note(n,w.tick,"Campaign milestone: "+row.section.title);list.push(n.build.name+" → "+n.build.level);}}
+function advancePCs(c,w,st,row){if(CampaignXP.enabled(c)){CampaignXP.advance(c,w,st);return;}if(!row.last||c.awards[row.section.id])return;let goal=row.section.awardLevel,list=[];for(let pc of st.characters){let s=pc.sheet;if(!s||s.runtime.status!=="Active")continue;if(s.build.level<goal&&s.build.level<20){let next=E.advanceDraft(s),n=E.initSheet(next,s);pc.sheet=n;pc.level=n.build.level;E.note(n,w.tick,"Campaign milestone: "+row.section.title);list.push(n.build.name+" → "+n.build.level);}}
 c.awards[row.section.id]={level:goal,tick:w.tick,heroes:list};append(c,w,"Milestone "+row.section.title+(list.length?" · "+list.join(", "):" · no level increase"))}
 function startTransition(c,w,st){requireParty(st);if(typeof CampaignCalendar!=="undefined"&&CampaignCalendar.supported(c)&&c.index<0&&!c.pending)c.calendarV2=true;if(c.manuscript.id==="crowns-of-eire")need(st.characters.every(x=>x.officePerson&&x.sheet.build.blood>0),"Install the three blooded Mide officeholders first.");need(!c.finished&&!c.pending,"A transition is already in progress or campaign finished.");let rows=sceneRows(c.manuscript),row=current(c);if(row){if(c.sceneSeason){need(!row.chapter.scenes.some(s=>c.scenes[s.id]?.status==="Revealed"),"Resolve all beats in the current scene first.");if(nextScene(c)){need(!nextScene(c).parentId,"Resolve all beats first.");}else need(c.chapters[row.chapter.id]?.status==="Complete","Complete the current chapter first.");}else need(c.chapters[row.chapter.id]?.status==="Complete","Complete the current chapter first.");}
 let same=!!(c.sceneSeason&&row&&nextScene(c)),goal=c.calendarV2?CampaignCalendar.goal(c,w,row,rows[c.index+1],same?nextScene(c):null):c.sceneSeason&&c.seasonTurn&&!c.seasonTurn.closed?c.seasonTurn.start+12:row?Math.max(c.chapters[row.chapter.id].end,Math.ceil(w.tick/12)*12):Math.ceil(w.tick/12)*12;c.pending={next:same?c.index:c.index+1,target:goal,from:w.tick,reviewedMonth:null,reason:"",reports:[]};return c.pending}
@@ -307,7 +720,7 @@ function resumeCalendar(c,w,st,{budget=12,rng=()=>1+Math.floor(Math.random()*20)
  open(c,w,next,st,rng);return {opened:rows[next].chapter.id,steps}
 }
 function reconcile(c,w,code,status,note){need(nonempty(note),"Record negotiated consent or refusal.");setAccord(c,w,code,status,note);append(c,w,code+": "+status+" · "+note)}
-function progressSnapshot(c){return {variables:Object.entries(trackDefs).map(([key,d])=>({label:d.label,value:trackValue(c,key),max:5,stage:d.stages[trackValue(c,key)]})),milestones:Object.values(c.awards).map(a=>({level:a.level,heroes:a.heroes.slice()}))}}
+function progressSnapshot(c){return {variables:Object.entries(trackDefs).map(([key,d])=>({label:d.label,value:trackValue(c,key),max:5,stage:d.stages[trackValue(c,key)]})),milestones:[...Object.values(c.awards).map(a=>({level:a.level,heroes:a.heroes.slice()})),...(c.xpAdvances||[]).map(a=>({level:a.level,heroes:[a.name],xp:a.xp}))],xpBased:CampaignXP.enabled(c)}}
 function playerExport(c,w){let refs=referenceIndex(c.manuscript),chapters=[];for(let row of sceneRows(c.manuscript)){if(!c.chapters[row.chapter.id])continue;let scenes=[];for(let raw of row.chapter.scenes){let s=story(c,raw),r=c.scenes[s.id];if(!r||r.status==="Skipped")continue;let intro=r.published||!c.activityRelease&&!s.saga,result=r.resultPublished||!c.activityRelease&&!s.saga&&r.status==="Resolved";if(!intro&&!result&&!r.cards?.length&&!r.challengePublished&&!r.responsePublished)continue;if(s.parentId&&s.integrated&&r.challengePublished)intro=false;let item={title:s.title,sceneRef:refs.scenes[s.parentId||s.id],beatRef:refs.beats[s.id],parentId:s.parentId||s.id,parentTitle:s.parentTitle||s.title,beatNumber:s.beatNumber||1,...(s.parallelOrder?{parallelOrder:s.parallelOrder,parallelFront:s.parallelFront}:{}),tick:r.tick,description:intro?s.description:"",readAloud:intro?s.readAloud:"",site:intro&&s.site?Gazetteer.get(s.site)?.name:"",npcs:intro?(s.npcs||[]).map(n=>typeof ChapterOne!=="undefined"?ChapterOne.publicName(s,n):n):[],illustration:intro&&(s.id==="s101"||s.id==="s201")?"assets/eire-stones.webp":undefined};if(s.tailtiu?.market&&(intro||r.challengePublished||r.responsePublished||result)&&typeof ChapterOne!=="undefined")item.fairMarket=ChapterOne.fairMarketItems(c,w).map(({region,seller,label,price,remaining,detail})=>({region,seller,label,price,remaining,detail}));item.cards=(s.cards||[]).filter(k=>r.cards?.includes(k.id)&&(s.discoveries.includes(k)||(!r.challengePublished&&!(s.id==="s101"&&k.id==="petition"&&c.scenes["s101-p2"]?.challengePublished))||s.id==="s101"&&k.id==="petition"&&!c.scenes["s101-p2"]?.challengePublished)).map(k=>({title:k.title,text:k.text,...(k.map?{map:copy(k.map)}:{}),inline:!s.discoveries.includes(k)}));if(r.challengePublished){item.progression=s.progression?{title:s.progression.title,readAloud:s.progression.readAloud,description:s.progression.description||"",maps:s.inlineMaps.map(k=>({text:k.text,map:copy(k.map)})),...(s.warBeat&&r.warBrief?{military:copy(r.warBrief)}:{})}:null;}if(r.responsePublished||c.releaseVersion!==2&&r.challengePublished)item.cards.push({...publicChallenge(s),response:true,options:s.warBeat?[]:s.challenge.kind==="choice"?s.outcomes.map(o=>o.responseLabel||o.label):s.challenge.kind==="check"?s.outcomes.filter(o=>o.when==="any").map(o=>o.responseLabel||o.label):s.outcomes.filter(o=>!raw.outcomes.some(b=>b.id===o.id)).map(o=>o.responseLabel||o.label)});if(r.status==="Resolved"&&result){let o=s.outcomes.find(o=>o.id===r.outcome);item.outcome=(o?.player||"")+(r.relicAwards?.length?" "+r.relicAwards.map(a=>a.name+" · Custodian: "+a.custodian+". "+a.personal+" "+a.strategic).join(" "):"")+(r.effects?.includes("courtOffer")&&!r.omitEffects&&o?.effects?.some(e=>e.type==="courtOffer")?" "+o.effects.filter(e=>e.type==="courtOffer").map(e=>e.name+" may be approached about voluntary court service.").join(" "):"");item.outcomeLabel=o?outcomeName(o):"";if(s.ballBeat&&r.ballResult){item.ballResult={...r.ballResult,name:Politics.person(w,w.domains.find(d=>d.playerOffice===["Crown","Voice","Sacred Flame"][s.ballBeat.actor])?.regentPerson)?.name||"Hero"};}if(s.id==="s101-ball"&&r.ball&&!s.ballBeat){item.ball=Object.entries(r.ball.performance||{}).map(([actor,v])=>({name:Politics.person(w,w.domains.find(d=>d.playerOffice===["Crown","Voice","Sacred Flame"][Number(actor)])?.regentPerson)?.name||"Hero",skill:v.skill,grade:D.gradeLabel(v.grade)}));}if(r.companionSnapshot?.length)item.companions=r.companionSnapshot.slice();}scenes.push(item)}chapters.push({id:row.chapter.id,chapterRef:refs.chapters[row.chapter.id].code,book:row.book.title,chapter:row.chapter.title,level:row.section.level,season:c.chapters[row.chapter.id].start/12,scenes})}return {title:c.manuscript.title,chapters,monthlyDispatches:copy(c.monthDispatches||[]),sharedIntelligence:DomainNPC.intelRows(w).filter(r=>r.shared&&r.known&&D.domain(w,r.observer)?.playerOffice).map(r=>({tick:r.tick,text:r.text,grade:r.grade})),progress:progressSnapshot(c),opportunities:typeof DomainOpportunities!=="undefined"?DomainOpportunities.publicRows(c):[],seasonEvents:[...(c.seasonArchive||[]),...(c.seasonTurn&&!c.seasonTurn.closed?[c.seasonTurn]:[])].map(t=>({start:t.start,kind:t.kind,title:t.title,description:t.description,events:t.events.map(e=>({title:e.title,holder:D.domain(w,e.owner)?.regent||"",text:e.text,status:e.status,note:e.note}))}))}}
 return {romanNumber,referenceIndex,optionalSaga,applySagaEffects,monthlyDispatch,flagLabel,flagValue,narrativeLedger,overrideFlag,migrateActivityRelease,migrateIndependentRelease,canUnlock,story,unlockActivity,publicChallenge,progressSnapshot,outcomeName,grade,checkProgress,matching,releaseCard,manualDone,publishScene,publishResult,installMide,syncPartyFromWorld,syncPartyToWorld,trackDefs,trackValue,shiftTrack,effects,validateEffect,validateManuscript,validate,create,sceneSteps,sceneRows,current,nextScene,reveal,roll,resolve,finishChapter,startTransition,resume,prepareWarMonth,npcBattles,reconcile,playerExport,byCode,requireParty};
 })();
