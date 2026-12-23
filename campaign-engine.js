@@ -66,7 +66,7 @@ case "pcStatus":need(["Active","Missing","Imprisoned","Dead","Defected"].include
 case "npcNote":need(nonempty(e.person)&&nonempty(e.text),"Invalid NPC note.");break;
 case "balor":need(["defeated","sealed","escaped"].includes(e.status),"Invalid Balor outcome.");break;
 }return true}
-function validMap(m){return m&&strs(m.rows)&&m.rows.length>=4&&m.rows.length<=30&&m.rows[0].length>=4&&m.rows[0].length<=30&&m.rows.every(r=>r.length===m.rows[0].length&&/^[.#~=+twos]+$/.test(r))&&nonempty(m.caption)}
+function validMap(m){return m&&strs(m.rows)&&m.rows.length>=4&&m.rows.length<=30&&m.rows[0].length>=4&&m.rows[0].length<=30&&m.rows.every(r=>r.length===m.rows[0].length&&/^[.#~=+twosr]+$/.test(r))&&nonempty(m.caption)}
 function validCard(k){return k&&id(k.id)&&nonempty(k.title)&&nonempty(k.text)&&typeof k.gm==="string"&&(!k.map||validMap(k.map))}
 function validateManuscript(m){need(m&&id(m.id)&&nonempty(m.title)&&typeof m.summary==="string"&&Array.isArray(m.books)&&m.books.length>0,"Manuscript requires an ID, title, summary and books.");let used=new Set();function checkId(x){need(id(x)&&!used.has(x),"Duplicate or invalid manuscript ID: "+x);used.add(x)}
 let expected=1;for(let b of m.books){checkId(b.id);need(nonempty(b.title)&&typeof b.summary==="string"&&Array.isArray(b.sections)&&b.sections.length,"Book requires title, summary and sections.");for(let sec of b.sections){checkId(sec.id);need(nonempty(sec.title)&&typeof sec.summary==="string"&&integer(sec.level,1,20)&&sec.level===expected&&integer(sec.awardLevel,sec.level,Math.min(20,sec.level+1))&&Array.isArray(sec.chapters)&&sec.chapters.length,"Sections must follow the level trajectory without skips.");expected=sec.awardLevel;

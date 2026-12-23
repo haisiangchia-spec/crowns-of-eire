@@ -500,7 +500,34 @@ function tailtiuComplete(c,w,s,r,st){let t=s.tailtiu;if(!t)return;if(t.rivalry){
  if(t.verdict){let suibne=find(w,S),peace=["strong","success"].includes(grade)?"royal":grade==="weak"?"truce":grade==="unresolved"?"unresolved":P.active(suibne)&&!r.unavailableCast?.includes(S)?"suibne":"unresolved";if(c.flags.tailtiuPeace!==peace){c.flags.tailtiuPeace=peace;c.flagHistory??=[];c.flagHistory.unshift({key:"tailtiuPeace",value:peace,tick:w.tick,scene:s.id,outcome:r.outcome,reason:"Actual settlement of the house feud"});}if(hero){for(let n of [ash,red]){let p=find(w,n);shift(w,p,hero,peace==="royal"?1:peace==="truce"?0:-1,"Tailtiu harvest settlement");if(peace==="suibne")shift(w,p,suibne,1,"Suibne brokered the ceasefire");}}if(peace==="suibne"){Reputation.change(w,suibne,"popularity",2,"Brokered the Tailtiu ceasefire");r.tailtiuIntervention=true;}if(peace==="unresolved"){let d=by(w,"mide");P.createCrisis(w,{type:"Rebellion",owner:d.id,province:"m6",source:"Tailtiu judgement",reason:"The Ash Spear and Red Shield retinues remain in open conflict; cattle and harvest raids threaten the winter stores.",due:3});}}
 }
 
-function install(m,c=null){let changed=installOaths(m,c);if(installBall(m,c))changed=true;if(installClosure(m,c))changed=true;if(upgradeWitness(m,c))changed=true;if(installTailtiu(m,c))changed=true;if(upgradeWrestling(m,c))changed=true;if(upgradeElisRivalry(m,c))changed=true;if(restructureTailtiuScenes(m,c))changed=true;if(upgradeFeud(m,c))changed=true;return changed;}
+const ringMap={id:"tailtiu-ring-map",title:"Tailtiu wrestling ring and fairground",text:"Each square is 5 feet. The rope encloses the wrestling ground; the paths lead between spectators, supply wagons and the adjoining fair. The rope is a low obstacle, not a wall. Clear gaps mark the ring entrances.",gm:"Use the same ground for all four encounter scopes. Keep unnamed crowds off the map when the fighting is contained.",map:{caption:"Tailtiu wrestling ring and adjoining fairground",rows:Array.from({length:16},(_,y)=>Array.from({length:18},(_,x)=>{if((x===4||x===13)&&y>=4&&y<=11)return [7,8].includes(y)?"+":"r";if((y===4||y===11)&&x>=4&&x<=13)return [8,9].includes(x)?"+":"r";if(x===5&&[7,8,9].includes(y))return "s";if((x===1||x===16)&&[2,3,12,13].includes(y))return "w";if((x===2||x===15)&&[5,10].includes(y))return "o";if((x===0||x===17)&&[0,15].includes(y))return "t";if((x===8||x===9)&&(y<4||y>11))return "=";return "."}).join(""))}};
+function mergeGamesAndMap(m,c){
+ if(m?.id!=="crowns-of-eire"||!m.tailtiuSceneFlow)return false;
+ const ch=m.books[0]?.sections[0]?.chapters[1],games=ch?.scenes.find(s=>s.id==="s105-games"),root=ch?.scenes.find(s=>s.id==="s105-mark"),feud=root?.followups?.find(s=>s.id==="s106-feud");let changed=false;
+ if(feud&&!feud.cards.some(k=>k.id===ringMap.id)){feud.cards.push(D.copy(ringMap));changed=true;}
+ const family=games?.followups?.find(s=>s.id==="s105-family"),horse=games?.followups?.find(s=>s.id==="s105-horse");
+ // Never delete a beat already revealed or played in a saved campaign.
+ if(!family||!horse||c?.scenes?.[family.id]||c?.scenes?.[horse.id])return changed;
+ horse.title="The race and the Boyne family";horse.npcs=[...new Set([...family.npcs,...horse.npcs])];
+ horse.readAloud="As the riders gather at the starting post, "+family.readAloud.charAt(0).toLowerCase()+family.readAloud.slice(1)+" "+horse.readAloud;
+ horse.description=family.description+" "+horse.description+" The Crown may discreetly observe the royal family while the Voice prepares for the race.";
+ horse.gm=family.gm+" "+horse.gm+" The optional Crown Insight check is independent of the Voice’s riding result and earns no XP, public reputation or personal RS.";
+ horse.familyObservation={dc:family.challenge.dc,results:Object.fromEntries(family.outcomes.map(o=>[o.id,o.player]))};
+ horse.progression={...horse.progression,title:horse.title,readAloud:horse.readAloud,description:horse.description,action:"The Voice may race (Animal Handling or Acrobatics). The Crown may separately observe the royal family (Insight)."};
+ games.followups=games.followups.filter(s=>s!==family);return true;
+}
+function recordFamilyObservation(c,w,st,q,rng=()=>1+Math.floor(Math.random()*20)){
+ let s=CampaignEngine.nextScene(c),r=c.scenes["s105-horse"],sheet=st.characters[0]?.sheet;
+ need(s?.id==="s105-horse"&&s.familyObservation&&r?.status==="Revealed"&&!r.familyObservation&&q.confirmed,"Record one optional observation in the active race beat.");
+ let absent=r.unavailableCast||[];need([F,M,R].every(n=>!absent.includes(n)),"The relevant royal family members must be present.");
+ need(sheet&&sheet.runtime.status==="Active"&&sheet.runtime.hp>0,"The Crown must be active and conscious.");
+ let mode=q.mode||"Normal";need(["Normal","Advantage","Disadvantage"].includes(mode),"Choose a roll mode.");
+ let poisoned=(sheet.runtime.conditions||[]).some(x=>String(x).toLowerCase()==="poisoned");if(poisoned)mode=mode==="Advantage"?"Normal":"Disadvantage";
+ let dice=[q.die===""||q.die==null?rng():Number(q.die)];if(mode!=="Normal")dice.push(q.die2===""||q.die2==null?rng():Number(q.die2));need(dice.every(d=>Number.isInteger(d)&&d>=1&&d<=20),"Enter d20 results from 1 to 20.");
+ let die=mode==="Advantage"?Math.max(...dice):mode==="Disadvantage"?Math.min(...dice):dice[0],mod=E.derived(sheet.build).skill.Insight-2*(sheet.runtime.exhaustion||0),total=die+mod,grade=D.marginGrade(total-s.familyObservation.dc);
+ r.familyObservation={mode,dice,mod,total,grade};witnessFlag(c,w,s,{outcome:grade},"tailtiuFamily",grade,"Crown’s optional Insight during the race");return r.familyObservation;
+}
+function install(m,c=null){let changed=installOaths(m,c);if(installBall(m,c))changed=true;if(installClosure(m,c))changed=true;if(upgradeWitness(m,c))changed=true;if(installTailtiu(m,c))changed=true;if(upgradeWrestling(m,c))changed=true;if(upgradeElisRivalry(m,c))changed=true;if(restructureTailtiuScenes(m,c))changed=true;if(upgradeFeud(m,c))changed=true;if(mergeGamesAndMap(m,c))changed=true;return changed;}
 function completeBall(c,w,s,r){
  let b=s.ballBeat;if(!b)return;let host=c.scenes["s101-ball"],p=P.person(w,w.domains.find(d=>d.playerOffice===roles[b.actor])?.regentPerson),npc=b.guest&&find(w,b.guest);host.ball??={performance:{},talk:{},faith:null};
  let g=r.outcome==="charter-support"?"weak":r.outcome,delta=({strong:2,success:1,weak:1,failure:-1,"major-failure":-2,decline:0})[g]||0,skill=r.roll?.skill||s.challenge.skill,positive=["strong","success","weak"].includes(g);r.ballResult={actor:b.actor,skill,grade:g,delta};
@@ -622,6 +649,11 @@ if(s.tailtiu?.trade){let a=c.scenes["s105-fair-access"],historical=rr?.status===
 // Scene introductions set the wider context; the first beat contains the actionable encounter.
 function distinctTailtiuOpening(c,s,out){
  let v=decorate(c,s,out);
+ if(s.familyObservation){
+  v.gmGuide={...v.gmGuide,optional:[...(v.gmGuide?.optional||[]),["Insight",s.familyObservation.dc,"Crown only; observe Róis, Flann and Máel. Major success alone suggests their former attachment and tension between the brothers."]]};
+  let observation=c.scenes[s.id]?.familyObservation;
+  if(observation)v.outcomes=v.outcomes.map(o=>({...o,player:o.player+" "+s.familyObservation.results[observation.grade]}));
+ }
  if(s.parentId||!s.tailtiu||!v.progression)return v;
  let p={...v.progression};
  if(s.id==="s105-levy"){
@@ -634,6 +666,6 @@ function distinctTailtiuOpening(c,s,out){
  if(s.id==="s105-mark")return {...v,readAloud:"The cheers around the wrestling ring begin to fade. Spectators press against the ropes, and the colours of the Ash Spear and Red Shield gather on opposite sides of the ground. The marshals exchange uneasy glances as the festival's good humour gives way to tension.",description:"The last wrestling bout has brought the rival households into close proximity. The older harvest grievances hang over the gathering, placing the fair's customary peace and the authority of the Three under renewed strain.",progression:p};
  return v;
 }
-return {installWorld,installed,install,eligible,completed,prepareHarvest,fairInvestigators,commissionInquiry,recordFeudCombat,feudConduct,feudModes,fairInventory,fairMarketItems,fairBuy,fairHelp,elisApproaches,fairAllocate,fairTradePlan,commerceOptions,annualFairAvailable,annualFair,fairPolicy,fairPolicyOptions,fairGuilds,fairCommissionRates,fairCommissionAmount,tailtiuCompete,ballRecord,appointFintan,consult,networkTurn,networkBonus,validate,expedition,roster,assign,decorate:distinctTailtiuOpening,guidance,publicName,legends,talents,talks};
+return {installWorld,installed,install,eligible,completed,prepareHarvest,fairInvestigators,commissionInquiry,recordFeudCombat,recordFamilyObservation,feudConduct,feudModes,fairInventory,fairMarketItems,fairBuy,fairHelp,elisApproaches,fairAllocate,fairTradePlan,commerceOptions,annualFairAvailable,annualFair,fairPolicy,fairPolicyOptions,fairGuilds,fairCommissionRates,fairCommissionAmount,tailtiuCompete,ballRecord,appointFintan,consult,networkTurn,networkBonus,validate,expedition,roster,assign,decorate:distinctTailtiuOpening,guidance,publicName,legends,talents,talks};
 })();
 ChapterOne.install(CampaignData);
